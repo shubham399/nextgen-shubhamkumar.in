@@ -16,6 +16,7 @@ import CommentSection from "@/components/sections/CommentSection";
 import BlogCtaSection from "@/components/sections/BlogCtaSection";
 import BlogToc from "@/components/sections/BlogToc";
 import BlogViewCounter from "@/components/sections/BlogViewCounter";
+import LocalDateTime from "@/components/ui/LocalDateTime";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -124,7 +125,7 @@ export default async function BlogPost({
                 </h1>
                 <p className="font-body text-sm text-content-muted mb-6">
                   This post goes public on{" "}
-                  {Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" }).format(publicTime)}.
+                  <LocalDateTime time={publicTime} />.
                   Enter the password to read it now.
                 </p>
                 <form action={unlockPost} className="flex flex-col gap-3">
