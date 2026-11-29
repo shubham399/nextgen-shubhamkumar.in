@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import { createHash } from "crypto";
 import type { Metadata } from "next";
 import { wisp, getCachedPost, GetCtasResult } from "@/lib/wisp";
 import { getMe, getSocials, getNav } from "@/lib/api";
@@ -59,20 +60,31 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 const PW_COOKIE = "blog_pw";
 
+// Each gated post has its own password: md5("<title>:<BLOG_PASSWORD_SECRET>") in hex.
+// Renaming a post changes its password.
+function postPassword(title: string) {
+  const secret = process.env.BLOG_PASSWORD_SECRET;
+  return secret ? createHash("md5").update(`${title}:${secret}`).digest("hex") : null;
+}
+
 async function unlockPost(formData: FormData) {
   "use server";
-  const slug = encodeURIComponent(String(formData.get("slug") ?? ""));
-  if (formData.get("password") !== process.env.NEXT_PUBLIC_BLOG_PASSWORD) {
-    redirect(`/blogs/${slug}?pw=wrong`);
+  const slug = String(formData.get("slug") ?? "");
+  const path = `/blogs/${encodeURIComponent(slug)}`;
+  const post = await getCachedPost(slug).then((r) => r.post, () => null);
+  const expected = post ? postPassword(post.title) : null;
+  if (!expected || formData.get("password") !== expected) {
+    redirect(`${path}?pw=wrong`);
   }
-  (await cookies()).set(PW_COOKIE, String(formData.get("password")), {
+  // Cookie scoped to this post, so unlocking one post does not overwrite another.
+  (await cookies()).set(PW_COOKIE, expected, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
-    path: "/blogs",
+    path,
     maxAge: 60 * 60 * 24 * 30,
   });
-  redirect(`/blogs/${slug}?pw=ok`);
+  redirect(`${path}?pw=ok`);
 }
 
 export default async function BlogPost({
@@ -80,7 +92,7 @@ export default async function BlogPost({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ pw?: string }>;
+  searchParams: Promise<{ pw?: string; password?: string }>;
 }) {
   const { slug } = await params;
   let result;
@@ -110,10 +122,12 @@ export default async function BlogPost({
   const publicTime = typeof publicAt === "string" ? Date.parse(publicAt) : NaN;
   // Posts with a future `public` date stay behind a shared password until then.
   const gated = publicTime > Date.now();
-  const pwParam = (await searchParams).pw;
+  const { pw: pwParam, password: pwQuery } = await searchParams;
   if (gated) {
-    const password = process.env.NEXT_PUBLIC_BLOG_PASSWORD;
-    const unlocked = !!password && (await cookies()).get(PW_COOKIE)?.value === password;
+    const expected = postPassword(post.title);
+    // ?password=<hash> unlocks too, so a share link works without the form.
+    const unlocked =
+      !!expected && (pwQuery === expected || (await cookies()).get(PW_COOKIE)?.value === expected);
     if (!unlocked) {
       const wrong = pwParam === "wrong";
       return (
