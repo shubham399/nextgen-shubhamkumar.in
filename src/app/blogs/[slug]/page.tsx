@@ -1,4 +1,5 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import { wisp, getCachedPost, GetCtasResult } from "@/lib/wisp";
 import { getMe, getSocials, getNav } from "@/lib/api";
@@ -54,7 +55,31 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 }
 
-export default async function BlogPost({ params }: { params: Promise<{ slug: string }> }) {
+const PW_COOKIE = "blog_pw";
+
+async function unlockPost(formData: FormData) {
+  "use server";
+  const slug = encodeURIComponent(String(formData.get("slug") ?? ""));
+  if (formData.get("password") !== process.env.NEXT_PUBLIC_BLOG_PASSWORD) {
+    redirect(`/blogs/${slug}?pw=wrong`);
+  }
+  (await cookies()).set(PW_COOKIE, String(formData.get("password")), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/blogs",
+    maxAge: 60 * 60 * 24 * 30,
+  });
+  redirect(`/blogs/${slug}`);
+}
+
+export default async function BlogPost({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ pw?: string }>;
+}) {
   const { slug } = await params;
   let result;
   try {
@@ -77,6 +102,60 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
   const post = result.post;
   const relatedPosts = related.posts;
   if (!post) notFound();
+
+  const { series, public: publicAt } = post.metadata ?? {};
+  const seriesName = typeof series === "string" && series.trim() ? series.trim() : null;
+  const publicTime = typeof publicAt === "string" ? Date.parse(publicAt) : NaN;
+  // Posts with a future `public` date stay behind a shared password until then.
+  if (publicTime > Date.now()) {
+    const password = process.env.NEXT_PUBLIC_BLOG_PASSWORD;
+    const unlocked = !!password && (await cookies()).get(PW_COOKIE)?.value === password;
+    if (!unlocked) {
+      const wrong = (await searchParams).pw === "wrong";
+      return (
+        <>
+          <Navigation me={me} nav={nav} socials={socials} />
+          <main id="main-content" tabIndex={-1}>
+            <section className="section-base pt-36">
+              <div className="surface-card mx-auto max-w-md rounded-2xl p-8">
+                <span className="signal-label">Early access</span>
+                <h1 className="font-headline text-2xl font-bold tracking-tighter text-on-surface mt-3 mb-2">
+                  {post.title}
+                </h1>
+                <p className="font-body text-sm text-content-muted mb-6">
+                  This post goes public on{" "}
+                  {Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" }).format(publicTime)}.
+                  Enter the password to read it now.
+                </p>
+                <form action={unlockPost} className="flex flex-col gap-3">
+                  <input type="hidden" name="slug" value={slug} />
+                  <label htmlFor="blog-password" className="sr-only">Password</label>
+                  <input
+                    id="blog-password"
+                    name="password"
+                    type="password"
+                    required
+                    autoFocus
+                    placeholder="Password"
+                    aria-invalid={wrong || undefined}
+                    aria-describedby={wrong ? "blog-password-error" : undefined}
+                    className="form-control"
+                  />
+                  {wrong && (
+                    <p id="blog-password-error" role="alert" className="font-body text-sm text-error">
+                      Wrong password. Try again.
+                    </p>
+                  )}
+                  <button type="submit" className="btn-primary">Unlock</button>
+                </form>
+              </div>
+            </section>
+          </main>
+          <Footer socials={socials} nav={nav} me={me} />
+        </>
+      );
+    }
+  }
 
   const { title, publishedAt, createdAt, content, tags } = post;
   const cleanedContent = normalizeBlogContent(content, title);
@@ -126,6 +205,9 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           </Link>
 
           <header className="mb-10">
+            {seriesName && (
+              <span className="signal-label block mb-3">Series · {seriesName}</span>
+            )}
             <h1 className="font-headline text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tighter text-on-surface leading-[1.1] mb-4 text-balance break-words">
               {title.replace(/—/g, '-')}
             </h1>
