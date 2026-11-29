@@ -244,7 +244,8 @@ export default function NewsletterFullscreen({
                 </h2>
                 <p className="mx-auto mb-8 max-w-sm font-body text-sm leading-relaxed text-on-surface-variant">
                   Fintech, distributed systems, and production engineering. One
-                  useful dispatch at a time.
+                  useful dispatch at a time. Subscribe to get the password and
+                  read the next post early.
                 </p>
 
                 {stage === "error" && errMsg && (

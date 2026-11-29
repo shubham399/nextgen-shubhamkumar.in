@@ -41,8 +41,8 @@ export default function MailingListPopup({ cta }: Props) {
   const [errMsg, setErrMsg] = useState("");
   const shouldReduceMotion = useReducedMotion() ?? false;
 
-  const title = (cta?.title || "Weekly lessons from fintech, distributed systems, and production engineering.").replace(/—/g, "-");
-  const description = (cta?.description || "New posts and projects land in your inbox. No spam, no filler - just the good stuff.").replace(/—/g, "-");
+  const title = (cta?.title || "Twice-weekly lessons from fintech, distributed systems, and production engineering.").replace(/—/g, "-");
+  const description = (cta?.description || "New posts land in your inbox with the password to read them early. No spam, no filler.").replace(/—/g, "-");
 
   useEffect(() => {
     if (readStorage(localStorage, LS_SUBSCRIBED) || readStorage(sessionStorage, SS_DISMISSED)) {

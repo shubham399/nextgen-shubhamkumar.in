@@ -10,13 +10,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Newsletter — Shubham Kumar",
     description:
-      "A Friday note on backend architecture, production incidents, and the decisions behind reliable software.",
+      "New posts every Wednesday and Sunday on backend architecture, production incidents, and the decisions behind reliable software.",
   };
 }
 
 const DELIVERY_NOTES = [
-  ["Friday", "One short dispatch, written for people who keep systems running."],
+  ["Wed & Sun", "A new post twice a week, written for people who keep systems running."],
   ["Five minutes", "Enough context to understand the trade-off, not just the outcome."],
+  ["Early access", "Each issue has the password to read the next post before it goes public."],
   ["No noise", "No filler, growth hacks, or advice copied from a conference slide."],
 ];
 
@@ -39,7 +40,7 @@ export default async function NewsletterPage() {
               Notes on systems that stay up.
             </h1>
             <p className="mb-8 max-w-2xl font-body text-base leading-relaxed text-on-surface-variant sm:text-lg">
-              Join {me.name.split(" ")[0]} for a Friday note on backend architecture, production incidents, and the decisions behind reliable software.
+              Join {me.name.split(" ")[0]} for new posts every Wednesday and Sunday on backend architecture, production incidents, and the decisions behind reliable software. Subscribers get the password to read each new post early.
             </p>
             <div className="flex justify-start">
               <NewsletterSubscribe />
@@ -68,12 +69,12 @@ export default async function NewsletterPage() {
         <section className="section-base pb-24">
           <AnimateOnScroll>
             <div className="surface-card max-w-3xl p-8 sm:p-10">
-              <p className="signal-label mb-4">One useful dispatch, every Friday</p>
+              <p className="signal-label mb-4">New posts every Wednesday and Sunday</p>
               <h2 className="mb-4 font-headline text-3xl font-bold tracking-tighter text-on-surface sm:text-4xl">
                 Keep the useful parts close.
               </h2>
               <p className="mb-8 max-w-xl font-body text-base leading-relaxed text-on-surface-variant">
-                A focused note on the systems, incidents, and decisions that deserve a second look.
+                A focused note on the systems, incidents, and decisions that deserve a second look. Plus the password to read the next post before anyone else.
               </p>
               <NewsletterSubscribe />
             </div>

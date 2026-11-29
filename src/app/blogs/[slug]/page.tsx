@@ -143,7 +143,11 @@ export default async function BlogPost({
                 <p className="font-body text-sm text-content-muted mb-6">
                   This post goes public on{" "}
                   <LocalDateTime time={publicTime} />.
-                  Enter the password to read it now.
+                  Enter the password to read it now.{" "}
+                  <Link href="/newsletter" className="text-primary hover:underline">
+                    Subscribe to the newsletter
+                  </Link>{" "}
+                  to get the password for each new post.
                 </p>
                 <form action={unlockPost} className="flex flex-col gap-3">
                   <input type="hidden" name="slug" value={slug} />

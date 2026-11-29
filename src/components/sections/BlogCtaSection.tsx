@@ -65,7 +65,7 @@ export default function BlogCtaSection({ cta }: Props) {
         ) : (
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
             <div>
-              <p className="signal-label mb-4">Weekly dispatch</p>
+              <p className="signal-label mb-4">Wednesday & Sunday</p>
               <h3 className="font-headline text-2xl font-bold tracking-tighter text-on-surface">{title}</h3>
               <p className="mt-2 max-w-md font-body text-sm leading-relaxed text-on-surface-variant">{description}</p>
             </div>
