@@ -37,7 +37,6 @@ Thumbs.db
 next-env.d.ts
 
 # Vercel
-.vercel
-temp
-.claude
-.claude
+.vercel/**
+temp/*
+.claude/**
