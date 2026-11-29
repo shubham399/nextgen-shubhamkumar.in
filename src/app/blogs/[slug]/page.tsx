@@ -17,6 +17,7 @@ import BlogCtaSection from "@/components/sections/BlogCtaSection";
 import BlogToc from "@/components/sections/BlogToc";
 import BlogViewCounter from "@/components/sections/BlogViewCounter";
 import LocalDateTime from "@/components/ui/LocalDateTime";
+import TrackOnMount from "@/components/ui/TrackOnMount";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -71,7 +72,7 @@ async function unlockPost(formData: FormData) {
     path: "/blogs",
     maxAge: 60 * 60 * 24 * 30,
   });
-  redirect(`/blogs/${slug}`);
+  redirect(`/blogs/${slug}?pw=ok`);
 }
 
 export default async function BlogPost({
@@ -108,11 +109,13 @@ export default async function BlogPost({
   const seriesName = typeof series === "string" && series.trim() ? series.trim() : null;
   const publicTime = typeof publicAt === "string" ? Date.parse(publicAt) : NaN;
   // Posts with a future `public` date stay behind a shared password until then.
-  if (publicTime > Date.now()) {
+  const gated = publicTime > Date.now();
+  const pwParam = (await searchParams).pw;
+  if (gated) {
     const password = process.env.NEXT_PUBLIC_BLOG_PASSWORD;
     const unlocked = !!password && (await cookies()).get(PW_COOKIE)?.value === password;
     if (!unlocked) {
-      const wrong = (await searchParams).pw === "wrong";
+      const wrong = pwParam === "wrong";
       return (
         <>
           <Navigation me={me} nav={nav} socials={socials} />
@@ -194,6 +197,7 @@ export default async function BlogPost({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      {gated && pwParam === "ok" && <TrackOnMount event="Blog Post Unlocked" props={{ slug }} />}
       <Navigation me={me} nav={nav} socials={socials} />
       <main id="main-content" tabIndex={-1}>
         <article className="section-base pt-36">
