@@ -32,7 +32,7 @@ npm run lint       # ESLint
 
 | Export | Endpoint | Type |
 |--------|----------|------|
-| `getMe` | `/api/me` | `Me` |
+| `getMe` | `/api/profile` | `Me` |
 | `getSocials` | `/api/socials` | `Social[]` |
 | `getContacts` | `/api/contacts` | `Contact[]` |
 | `getNav` | `/api/nav` | `Nav` |

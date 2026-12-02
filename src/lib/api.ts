@@ -54,7 +54,7 @@ async function fetchAPI<T>(path: string, options?: FetchAPIOptions): Promise<T> 
 export type { FetchAPIOptions };
 export { BASE_URL, fetchAPI };
 
-export const getMe = () => fetchAPI<Me>("/api/me");
+export const getMe = () => fetchAPI<Me>("/api/profile");
 export const getSocials = () => fetchAPI<Social[]>("/api/socials");
 export const getContacts = () => fetchAPI<Contact[]>("/api/contacts");
 export const getNav = () => fetchAPI<Nav>("/api/nav");

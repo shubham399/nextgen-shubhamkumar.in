@@ -12,7 +12,7 @@ Backend engineer specializing in system design, scalable architectures, and buil
 Blog posts cover backend engineering, system design, DevOps, and building production-grade applications. Posts are published via Wisp CMS.
 
 ## API
-- Me: https://www.shubhkumar.in/api/me
+- Me: https://www.shubhkumar.in/api/profile
 - Socials: https://www.shubhkumar.in/api/socials
 - Contacts: https://www.shubhkumar.in/api/contacts
 - Nav: https://www.shubhkumar.in/api/nav
