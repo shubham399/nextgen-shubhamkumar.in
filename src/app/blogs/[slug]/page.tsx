@@ -19,6 +19,7 @@ import BlogToc from "@/components/sections/BlogToc";
 import BlogViewCounter from "@/components/sections/BlogViewCounter";
 import LocalDateTime from "@/components/ui/LocalDateTime";
 import TrackOnMount from "@/components/ui/TrackOnMount";
+import TrackReadEnd from "@/components/ui/TrackReadEnd";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -182,6 +183,14 @@ export default async function BlogPost({
   const { title, publishedAt, createdAt, content, tags } = post;
   const cleanedContent = normalizeBlogContent(content, title);
   const { modifiedHtml, tableOfContents } = generateTableOfContents(cleanedContent);
+  const postMeta = {
+    title,
+    tags: tags.map((t) => t.name),
+    read_time_min: getReadTime(content),
+    series: seriesName,
+    early_access: gated,
+    published_at: publishedAt ? new Date(publishedAt).toISOString() : null,
+  };
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -215,7 +224,7 @@ export default async function BlogPost({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {gated && pwParam === "ok" && <TrackOnMount event="Blog Post Unlocked" props={{ slug }} />}
+      {gated && pwParam === "ok" && <TrackOnMount event="Blog Post Unlocked" props={{ slug, title }} />}
       <Navigation me={me} nav={nav} socials={socials} />
       <main id="main-content" tabIndex={-1}>
         <article className="section-base pt-36">
@@ -238,7 +247,7 @@ export default async function BlogPost({
               <span className="font-label text-xs text-content-muted">
                 About {getReadTime(content)} min read
               </span>
-              <BlogViewCounter slug={slug} />
+              <BlogViewCounter slug={slug} meta={postMeta} />
             </div>
           </header>
 
@@ -253,6 +262,7 @@ export default async function BlogPost({
               <BlogToc items={tableOfContents} />
             </aside>
           </div>
+          <TrackReadEnd event="Blog Post Read" props={{ slug, ...postMeta }} />
         </article>
 
         <BlogCtaSection cta={ctasResult.ctas[0] || null} />

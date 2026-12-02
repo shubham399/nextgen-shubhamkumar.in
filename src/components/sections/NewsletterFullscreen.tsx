@@ -69,8 +69,9 @@ export default function NewsletterFullscreen({
 
   const dismiss = useCallback(() => {
     writeStorage(LS_SEEN_AT, String(Date.now()));
+    track("Newsletter Prompt Dismissed", { source: "fullscreen", after_signup: stage === "success" });
     setStage("hidden");
-  }, []);
+  }, [stage]);
 
   const isOpen =
     pathname === "/" &&

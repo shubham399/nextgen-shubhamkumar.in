@@ -5,7 +5,7 @@ const DIRECT = "https://api-eu.mixpanel.com";
 let ready: Promise<void> | undefined;
 
 // Ad blockers block mixpanel.com. Probe it once; if that fails, send through
-// our own /relay route (src/app/relay), which forwards to the same host.
+// our own /relay path, which a rewrite in next.config.ts forwards to the same host.
 async function pickHost() {
   try {
     // The root answers HEAD with 405; /track/ answers 200.

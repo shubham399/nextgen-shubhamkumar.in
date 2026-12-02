@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Icon } from "@iconify/react";
 import { StaggerContainer, StaggerItem } from "../ui/AnimateOnScroll";
 import type { GetPostsResult, GetTagsResult } from "@/lib/wisp";
+import { track } from "@/lib/mixpanel";
 
 interface BlogListClientProps {
   initialPosts: GetPostsResult["posts"];
@@ -83,6 +84,11 @@ export default function BlogListClient({ initialPosts, initialPagination, allTag
         if (request !== requestRef.current) return;
         setPosts(data.posts);
         setPagination(data.pagination);
+        track("Blog List Filtered", {
+          query: searchQuery.trim() || null,
+          tag: selectedTags[0] ?? null,
+          results: data.posts.length,
+        });
       }).catch(() => {
         if (request === requestRef.current) setError("Posts could not be loaded. Try again.");
       }).finally(() => {

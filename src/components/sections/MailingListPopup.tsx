@@ -59,6 +59,7 @@ export default function MailingListPopup({ cta }: Props) {
 
   const dismiss = () => {
     writeStorage(sessionStorage, SS_DISMISSED, "1");
+    track("Newsletter Prompt Dismissed", { source: "popup", after_signup: stage === "success" });
     setStage("dismissed");
   };
 

@@ -7,9 +7,11 @@ import { track } from "@/lib/mixpanel";
 
 interface BlogViewCounterProps {
   slug: string;
+  // Extra post details sent with the "Blog Post Viewed" event.
+  meta?: Record<string, unknown>;
 }
 
-export default function BlogViewCounter({ slug }: BlogViewCounterProps) {
+export default function BlogViewCounter({ slug, meta }: BlogViewCounterProps) {
   const totalRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -47,7 +49,7 @@ export default function BlogViewCounter({ slug }: BlogViewCounterProps) {
 
     async function updateViewCount() {
       const alreadyViewed = hasViewed(slug);
-      track("Blog Post Viewed", { slug, first_view: !alreadyViewed });
+      track("Blog Post Viewed", { slug, first_view: !alreadyViewed, ...meta });
       const url = alreadyViewed ? `/api/hit/${slug}?readonly=true` : `/api/hit/${slug}`;
 
       try {
@@ -73,6 +75,7 @@ export default function BlogViewCounter({ slug }: BlogViewCounterProps) {
     }
 
     updateViewCount();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- meta is static per page
   }, [slug]);
 
   return (
