@@ -1,5 +1,5 @@
 import { resetTurnstile } from "@/components/ui/Turnstile";
-import { track } from "@/lib/mixpanel";
+import { identifySubscriber, track } from "@/lib/mixpanel";
 
 const UTM_KEYS = [
   "utm_source",
@@ -28,7 +28,11 @@ if (typeof window !== "undefined") {
   } catch {}
 }
 
-export async function subscribeEmail(email: string, form: HTMLFormElement, source: string) {
+export async function subscribeEmail(
+  email: string,
+  form: HTMLFormElement,
+  source: string,
+) {
   let utm: Record<string, string> = {};
   try {
     utm = JSON.parse(sessionStorage.getItem(SS_UTM) || "{}");
@@ -49,6 +53,7 @@ export async function subscribeEmail(email: string, form: HTMLFormElement, sourc
     }),
   });
   resetTurnstile(form);
+  if (res.ok) identifySubscriber(email, source);
   track(res.ok ? "Newsletter Subscribed" : "Newsletter Subscribe Failed", {
     source,
     status: res.status,
