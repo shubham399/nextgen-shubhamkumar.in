@@ -46,7 +46,7 @@ export default function NewsletterSubscribe() {
       >
         <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
           <Icon
-            icon="ion:checkmark-circle"
+            icon="ion:mail-unread"
             width={22}
             className="text-primary"
             aria-hidden="true"
@@ -54,10 +54,10 @@ export default function NewsletterSubscribe() {
         </div>
         <div>
           <p className="font-headline text-sm font-semibold text-on-surface">
-            You&apos;re on the list.
+            Check your inbox.
           </p>
           <p className="font-body text-xs text-on-surface-variant">
-            Check your inbox for a welcome note.
+            Click the link in the email to confirm. It works for 7 days.
           </p>
         </div>
       </div>

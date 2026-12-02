@@ -113,11 +113,11 @@ export default function MailingListPopup({ cta }: Props) {
                 {stage === "success" ? (
                   <div className="flex items-center gap-3 py-1" role="status" aria-live="polite">
                     <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                      <Icon icon="ion:checkmark-circle" width={20} className="text-primary" />
+                      <Icon icon="ion:mail-unread" width={20} className="text-primary" />
                     </div>
                     <div className="min-w-0">
-                      <p className="font-headline text-sm font-bold tracking-tight text-on-surface">Signal received.</p>
-                      <p className="font-body text-xs text-content-muted">Check your inbox - I sent a welcome note.</p>
+                      <p className="font-headline text-sm font-bold tracking-tight text-on-surface">Check your inbox.</p>
+                      <p className="font-body text-xs text-content-muted">Click the link in the email to confirm.</p>
                     </div>
                   </div>
                 ) : stage === "error" && errMsg ? (

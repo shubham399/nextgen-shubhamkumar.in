@@ -13,10 +13,12 @@ import {
   getWorkoutSummary,
   fetchAPI,
 } from "@/lib/api";
+import { clearCache } from "@/lib/redis";
 
 export async function POST() {
   try {
     await fetchAPI("/api/cache/flush", { method: "POST" });
+    await clearCache().catch((err) => console.error("[revalidate] redis clear failed", err));
 
     const results = await Promise.allSettled([
       getMe(),

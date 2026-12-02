@@ -50,10 +50,10 @@ export default function BlogCtaSection({ cta }: Props) {
         {stage === "success" ? (
           <div className="flex flex-col items-center py-6 text-center">
             <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10">
-              <Icon icon="ion:checkmark-circle" width={28} className="text-primary" aria-hidden="true" />
+              <Icon icon="ion:mail-unread" width={28} className="text-primary" aria-hidden="true" />
             </div>
-            <h3 className="font-headline text-xl font-bold tracking-tighter text-on-surface">You&apos;re on the list.</h3>
-            <p className="mt-2 max-w-md font-body text-sm text-on-surface-variant">Check your inbox for a welcome note.</p>
+            <h3 className="font-headline text-xl font-bold tracking-tighter text-on-surface">Check your inbox.</h3>
+            <p className="mt-2 max-w-md font-body text-sm text-on-surface-variant">Click the link in the email to confirm. It works for 7 days.</p>
             <button
               type="button"
               onClick={() => { setStage("idle"); setEmail(""); }}

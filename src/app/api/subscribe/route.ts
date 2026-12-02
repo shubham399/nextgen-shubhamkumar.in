@@ -1,17 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { colorGroups } from "@/lib/theme";
-import { Resend } from "resend";
 import { verifyTurnstile } from "@/lib/turnstile";
-
-function getResend() {
-  const key = process.env.RESEND_KEY;
-  if (!key) throw new Error("RESEND_KEY not configured");
-  return new Resend(key);
-}
+import { CONFIRM_TTL_SECONDS, confirmKey, getResend, type PendingSignup } from "@/lib/newsletter";
+import { redis } from "@/lib/redis";
 
 const TRACKED = ["signup_page", "landing_page", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const;
 const MIN_FILL_MS = 1500;
 
+// Step 1 of 2: save the signup in Redis for 7 days and email a confirm link.
+// The contact is only added to Resend in /api/subscribe/confirm, after the person clicks it.
 export async function POST(req: NextRequest) {
   try {
     const origin = req.headers.get("origin");
@@ -32,16 +29,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Verification failed. Refresh and try again." }, { status: 403 });
     }
 
-    const properties = Object.fromEntries(
+    const properties: Record<string, string> = Object.fromEntries(
       TRACKED.flatMap((k) => (typeof body[k] === "string" && body[k] ? [[k, body[k].slice(0, 200)]] : []))
     );
-
 
     if (!email || typeof email !== "string") {
       return NextResponse.json({ error: "Email is required" }, { status: 400 });
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: "Invalid email format" }, { status: 400 });
     }
 
@@ -61,33 +57,25 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true });
     }
 
-    const segmentId = process.env.RESEND_SEGMENT_ID;
-
-    const segments = segmentId ? { segments: [{ id: segmentId }] } : {};
-    let { error: createErr } = await resend.contacts.create({ email, properties, ...segments });
-    // A tracking property missing in Resend must not lose the signup: retry without properties.
-    if (createErr?.statusCode === 422) {
-      console.error("[subscribe] properties rejected, retrying without:", createErr);
-      ({ error: createErr } = await resend.contacts.create({ email, ...segments }));
-    }
-    if (createErr) {
-      console.error("[subscribe] create error:", createErr);
-      return NextResponse.json({ error: "Failed to subscribe" }, { status: 500 });
-    }
+    const token = crypto.randomUUID();
+    const pending: PendingSignup = { email, properties };
+    await (await redis()).set(confirmKey(token), JSON.stringify(pending), { EX: CONFIRM_TTL_SECONDS });
 
     const from = process.env.RESEND_FROM;
     if (!from) {
       console.error("[subscribe] RESEND_FROM not configured");
     }
 
+    const confirmUrl = `${req.nextUrl.origin}/newsletter/confirm?token=${token}`;
     const { error: sendErr } = await resend.emails.send({
       from: from || "Shubham Kumar <hello@shubhkumar.in>",
       to: email,
-      subject: "You're in.",
-      html: getWelcomeHtml(),
+      subject: "Confirm your subscription",
+      html: getConfirmHtml(confirmUrl),
     });
     if (sendErr) {
-      console.error("[subscribe] welcome email error:", sendErr);
+      console.error("[subscribe] confirm email error:", sendErr);
+      return NextResponse.json({ error: "Could not send the confirmation email. Try again." }, { status: 500 });
     }
 
     return NextResponse.json({ success: true });
@@ -97,75 +85,53 @@ export async function POST(req: NextRequest) {
   }
 }
 
-function getWelcomeHtml() {
+function getConfirmHtml(confirmUrl: string) {
   const c = colorGroups;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>You're in.</title>
+<title>Confirm your subscription</title>
 </head>
-<body style="margin:0;padding:0;${c.surface.surface}font-family:Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
+<body style="margin:0;padding:0;background:${c.surface.surface};font-family:Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${c.surface.surface};">
     <tr>
       <td align="center" style="padding:48px 20px;">
-
-        <!-- Card -->
-        <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;width:100%;${c.surface['surface-container-low']}border-radius:16px;overflow:hidden;">
-
-          <!-- Top accent bar -->
+        <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;width:100%;background:${c.surface['surface-container-low']};border-radius:16px;overflow:hidden;">
           <tr>
             <td style="height:3px;background:${c.primary.primary};"></td>
           </tr>
-
           <tr>
             <td style="padding:36px 36px 0;">
-
-              <!-- Label -->
               <p style="margin:0 0 20px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:${c.content['content-muted']};font-family:'Space Grotesk',sans-serif;">
-                Signal acquired
+                One more step
               </p>
-
-              <!-- Title -->
               <h1 style="margin:0 0 14px;font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-0.03em;color:${c.content['on-surface']};font-family:'Space Grotesk',Arial,sans-serif;">
-                You're wired in.
+                Confirm your subscription
               </h1>
-
-              <!-- Description -->
               <p style="margin:0 0 28px;font-size:14px;line-height:1.75;color:${c.content['on-surface-variant']};">
-                I write when I have something worth saying -  new posts, projects, and thoughts on building things. You'll get it before anyone else. No spam. No noise.
+                Someone, hopefully you, signed this address up for my newsletter. Click below to confirm. The link works for 7 days.
               </p>
-
-              <!-- Divider -->
-              <div style="height:1px;background:${c.boundary.divider};margin:0 0 28px;"></div>
-
-              <!-- CTA button -->
               <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 28px;">
                 <tr>
                   <td style="border-radius:8px;background:${c.primary.primary};">
-                    <a href="https://shubhkumar.in" style="display:inline-block;padding:11px 26px;font-family:'Space Grotesk',Arial,sans-serif;font-size:14px;font-weight:600;color:${c.primary['on-primary']};text-decoration:none;border-radius:8px;letter-spacing:0.01em;">
-                      See what I'm building →
+                    <a href="${confirmUrl}" style="display:inline-block;padding:11px 26px;font-family:'Space Grotesk',Arial,sans-serif;font-size:14px;font-weight:600;color:${c.primary['on-primary']};text-decoration:none;border-radius:8px;letter-spacing:0.01em;">
+                      Confirm subscription →
                     </a>
                   </td>
                 </tr>
               </table>
-
             </td>
           </tr>
-
-          <!-- Footer -->
           <tr>
             <td style="padding:20px 36px 28px;">
               <div style="height:1px;background:${c.boundary.divider};margin:0 0 20px;"></div>
               <p style="margin:0;font-size:11px;color:${c.content['content-subtle']};line-height:1.6;">
-                Shubham · <a href="https://shubhkumar.in" style="color:${c.content['content-muted']};text-decoration:none;">shubhkumar.in</a>
-                <br />
-                You're receiving this because you subscribed to my newsletter.
+                Didn't sign up? Ignore this email. You won't be added.
               </p>
             </td>
           </tr>
-
         </table>
       </td>
     </tr>

@@ -1,3 +1,4 @@
+import { cached, MAX_TTL } from "@/lib/redis";
 const BUCKETS = 13;
 const DAY = 86_400_000;
 
@@ -31,7 +32,20 @@ function utcDay(d: Date) {
   return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
 }
 
-const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MON = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 function fmtLabel(ts: number) {
   const d = new Date(ts);
   return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`;
@@ -61,7 +75,6 @@ interface GhSearchItem {
   created_at: string;
 }
 
-
 async function fetchAllCommits(
   login: string,
   token: string,
@@ -84,7 +97,8 @@ async function fetchAllCommits(
     if (!res.ok) break;
     const data = await res.json();
     for (const r of data) {
-      if (r.updated_at >= windowStart) repos.push({ full_name: r.full_name, updated_at: r.updated_at });
+      if (r.updated_at >= windowStart)
+        repos.push({ full_name: r.full_name, updated_at: r.updated_at });
     }
     if (data.length < 100) break;
   }
@@ -113,9 +127,19 @@ async function fetchAllCommits(
   return items;
 }
 
-export async function getGitHubCommits(): Promise<GitHubCommitsData | null> {
+// Dozens of GitHub API calls per run, so the result is cached in Redis for 24 hours. Errors are not cached.
+export const getGitHubCommits = () =>
+  cached(
+    "github:commits",
+    MAX_TTL,
+    loadGitHubCommits,
+    (d) => d != null && !d.error,
+  );
+
+async function loadGitHubCommits(): Promise<GitHubCommitsData | null> {
   const token = process.env.GITHUB_PAT;
-  if (!token) return { error: "GITHUB_PAT not configured" } as GitHubCommitsData;
+  if (!token)
+    return { error: "GITHUB_PAT not configured" } as GitHubCommitsData;
 
   try {
     const now = new Date();
@@ -129,7 +153,10 @@ export async function getGitHubCommits(): Promise<GitHubCommitsData | null> {
         "X-GitHub-Api-Version": "2022-11-28",
       },
     });
-    if (!userRes.ok) return { error: "Failed to authenticate with GitHub" } as GitHubCommitsData;
+    if (!userRes.ok)
+      return {
+        error: "Failed to authenticate with GitHub",
+      } as GitHubCommitsData;
     const user = await userRes.json();
     const login: string = user.login;
 
@@ -152,7 +179,11 @@ export async function getGitHubCommits(): Promise<GitHubCommitsData | null> {
     }
 
     const delta =
-      prev7 === 0 ? (last7 ? null : 0) : Math.round(((last7 - prev7) / prev7) * 100);
+      prev7 === 0
+        ? last7
+          ? null
+          : 0
+        : Math.round(((last7 - prev7) / prev7) * 100);
 
     const partial = bs[bs.length - 1];
 

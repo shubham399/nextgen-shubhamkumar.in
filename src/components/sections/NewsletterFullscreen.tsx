@@ -193,17 +193,17 @@ export default function NewsletterFullscreen({
               <div className="py-8 text-center">
                 <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
                   <Icon
-                    icon="ion:checkmark-done"
+                    icon="ion:mail-unread"
                     width={28}
                     className="text-primary"
                     aria-hidden="true"
                   />
                 </div>
                 <h2 className="mb-2 font-headline text-2xl font-bold tracking-tighter text-on-surface">
-                  You&apos;re subscribed
+                  Check your inbox
                 </h2>
                 <p className="mb-6 font-body text-sm text-on-surface-variant">
-                  Check your inbox for a welcome note.
+                  Click the link in the email to confirm your subscription. It works for 7 days.
                 </p>
                 <button
                   type="button"
