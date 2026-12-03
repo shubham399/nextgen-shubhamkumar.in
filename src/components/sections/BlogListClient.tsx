@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
@@ -8,27 +8,21 @@ import { StaggerContainer, StaggerItem } from "../ui/AnimateOnScroll";
 import type { GetPostsResult, GetTagsResult } from "@/lib/wisp";
 import { track } from "@/lib/mixpanel";
 
+const PAGE_SIZE = 6;
+
 interface BlogListClientProps {
-  initialPosts: GetPostsResult["posts"];
-  initialPagination: GetPostsResult["pagination"];
+  posts: GetPostsResult["posts"];
   allTags: GetTagsResult["tags"];
   initialLoadFailed: boolean;
 }
 
-export default function BlogListClient({ initialPosts, initialPagination, allTags, initialLoadFailed }: BlogListClientProps) {
-  const [posts, setPosts] = useState(initialPosts);
-  const [pagination, setPagination] = useState(initialPagination);
-  const [loading, setLoading] = useState(false);
-  const [initialLoading, setInitialLoading] = useState(false);
+export default function BlogListClient({ posts: allPosts, allTags, initialLoadFailed }: BlogListClientProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [filtersReady, setFiltersReady] = useState(false);
-  const [error, setError] = useState(initialLoadFailed ? "Posts could not be loaded. Try again." : "");
-  const [retryCount, setRetryCount] = useState(0);
-  const loadingRef = useRef(false);
-  const searchTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const isFirstRender = useRef(true);
-  const requestRef = useRef(0);
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const error = initialLoadFailed ? "Posts could not be loaded." : "";
+  const trackTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     const restoreFilters = () => {
@@ -52,70 +46,32 @@ export default function BlogListClient({ initialPosts, initialPagination, allTag
     window.history.replaceState(window.history.state, "", url);
   };
 
-  const buildFilterParams = useCallback((page: number) => {
-    const params = new URLSearchParams();
-    params.set("page", page.toString());
-    params.set("limit", "6");
-    if (searchQuery.trim()) params.set("query", searchQuery.trim());
-    if (selectedTags.length === 1) params.set("tag", selectedTags[0]);
-    return params;
-  }, [searchQuery, selectedTags]);
-
-  const fetchPosts = useCallback(async (page: number) => {
-    const params = buildFilterParams(page);
-    const res = await fetch(`/api/wisp/posts?${params}`);
-    if (!res.ok) throw new Error("fetch failed");
-    return res.json() as Promise<GetPostsResult>;
-  }, [buildFilterParams]);
+  const filtered = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return allPosts.filter((post) => {
+      if (selectedTags[0] && !post.tags.some((t) => t.name === selectedTags[0])) return false;
+      if (!query) return true;
+      return [post.title, post.description ?? "", ...post.tags.map((t) => t.name)].some((text) =>
+        text.toLowerCase().includes(query)
+      );
+    });
+  }, [allPosts, searchQuery, selectedTags]);
 
   useEffect(() => {
-    if (!filtersReady) return;
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      if (!window.location.search) return;
-    }
-    const request = ++requestRef.current;
-    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
-    searchTimerRef.current = setTimeout(() => {
-      setInitialLoading(true);
-      setError("");
-      setPosts([]);
-      fetchPosts(1).then((data) => {
-        if (request !== requestRef.current) return;
-        setPosts(data.posts);
-        setPagination(data.pagination);
-        track("Blog List Filtered", {
-          query: searchQuery.trim() || null,
-          tag: selectedTags[0] ?? null,
-          results: data.posts.length,
-        });
-      }).catch(() => {
-        if (request === requestRef.current) setError("Posts could not be loaded. Try again.");
-      }).finally(() => {
-        if (request === requestRef.current) setInitialLoading(false);
+    setVisible(PAGE_SIZE);
+    if (!filtersReady || (!searchQuery.trim() && selectedTags.length === 0)) return;
+    trackTimerRef.current = setTimeout(() => {
+      track("Blog List Filtered", {
+        query: searchQuery.trim() || null,
+        tag: selectedTags[0] ?? null,
+        results: filtered.length,
       });
     }, 300);
-    return () => { if (searchTimerRef.current) clearTimeout(searchTimerRef.current); };
-  }, [searchQuery, selectedTags, fetchPosts, filtersReady, retryCount]);
+    return () => clearTimeout(trackTimerRef.current);
+  }, [searchQuery, selectedTags, filtersReady, filtered.length]);
 
-  const loadMore = async () => {
-    if (!pagination.nextPage || loadingRef.current) return;
-    loadingRef.current = true;
-    setLoading(true);
-    setError("");
-    const request = requestRef.current;
-    try {
-      const data = await fetchPosts(pagination.nextPage);
-      if (request !== requestRef.current) return;
-      setPosts((prev) => [...prev, ...data.posts]);
-      setPagination(data.pagination);
-    } catch {
-      if (request === requestRef.current) setError("More posts could not be loaded. Try again.");
-    } finally {
-      loadingRef.current = false;
-      setLoading(false);
-    }
-  };
+  const posts = filtered.slice(0, visible);
+  const hasMore = filtered.length > visible;
 
   const toggleTag = (tag: string) => {
     const next = selectedTags.includes(tag) ? [] : [tag];
@@ -196,17 +152,11 @@ export default function BlogListClient({ initialPosts, initialPagination, allTag
         )}
       </div>
 
-      {initialLoading ? (
-        <div className="flex justify-center py-20" role="status" aria-live="polite">
-          <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" aria-hidden="true" />
-          <span className="sr-only">Loading posts…</span>
-        </div>
-      ) : error && posts.length === 0 ? (
+      {error && filtered.length === 0 ? (
         <div className="py-20 text-center" role="alert">
           <p className="font-body text-sm text-error">{error}</p>
-          <button type="button" onClick={() => setRetryCount((count) => count + 1)} className="btn-ghost mt-4">Try again</button>
         </div>
-      ) : posts.length === 0 ? (
+) : posts.length === 0 ? (
         <div className="text-center py-20">
           <Icon icon="ion:document-text-outline" width={48} className="mx-auto text-content-subtle mb-4" aria-hidden="true" />
           <p className="font-body text-content-muted">
@@ -282,22 +232,21 @@ export default function BlogListClient({ initialPosts, initialPagination, allTag
             ))}
           </StaggerContainer>
 
-          {pagination.nextPage && (
+          {hasMore && (
             <div className="flex justify-center py-8">
-              <button type="button" onClick={() => void loadMore()} disabled={loading} className="btn-ghost">
-                {loading ? "Loading…" : "Load more posts"}
+              <button type="button" onClick={() => setVisible((n) => n + PAGE_SIZE)} className="btn-ghost">
+                Load more posts
               </button>
             </div>
           )}
 
-          {!pagination.nextPage && posts.length > 0 && (
+          {!hasMore && posts.length > 0 && (
             <p className="text-center font-body text-sm text-content-muted py-8">
               You&apos;ve reached the end
             </p>
           )}
         </>
       )}
-      {error && posts.length > 0 && <p role="alert" className="py-4 text-center font-body text-sm text-error">{error}</p>}
     </>
   );
 }

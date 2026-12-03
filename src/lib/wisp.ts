@@ -3,7 +3,6 @@ import {
   buildWispClient,
   GetPostsResult,
   GetPostResult,
-  GetCommentsResult,
   GetTagsResult,
   GetCtasResult,
 } from "@wisp-cms/client";
@@ -14,7 +13,7 @@ const client = buildWispClient({
   blogId: process.env.WISP_ID!,
 });
 
-// Post reads are cached in Redis for 24 hours. Comments stay live so new ones show at once.
+// Post reads are cached in Redis for 24 hours.
 // /api/revalidate clears the cache after publishing.
 const TTL = MAX_TTL;
 
@@ -41,7 +40,6 @@ export const getCachedPost = cache((slug: string) => wisp.getPost(slug));
 export type {
   GetPostsResult,
   GetPostResult,
-  GetCommentsResult,
   GetTagsResult,
   GetCtasResult,
 };
