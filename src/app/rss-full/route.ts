@@ -1,16 +1,18 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import RSS from "rss";
 import { wisp } from "@/lib/wisp";
 import { getMe } from "@/lib/api";
 import { removeSynscribeAttribution } from "@/lib/utils";
 
-export async function GET(request: NextRequest) {
+export const revalidate = 86400;
+
+export async function GET() {
   const [me, result] = await Promise.all([
     getMe(),
     wisp.getPosts({ limit: 10 }),
   ]);
 
-  const baseUrl = new URL(request.url).origin;
+  const baseUrl = "https://www.shubhkumar.in";
 
   const postsWithContent = (await Promise.allSettled(
     result.posts.map((post) => wisp.getPost(post.slug))

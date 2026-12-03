@@ -10,7 +10,6 @@ import type {
   Certificate,
   Workout,
   WorkoutSummary,
-  DailyViewsResponse,
   BlogViewsSummary,
 } from "@/types";
 
@@ -39,7 +38,8 @@ async function fetchAPI<T>(path: string, options?: FetchAPIOptions): Promise<T> 
   if (options?.bypassCache) {
     fetchOptions.cache = "no-store";
   } else {
-    fetchOptions.next = { revalidate: 600 };
+    // The daily cron in vercel.json refreshes this; /api/revalidate for on-demand.
+    fetchOptions.next = { revalidate: 86400 };
   }
 
   const res = await fetch(`${BASE_URL}${path}`, fetchOptions);
@@ -65,7 +65,5 @@ export const getTestimonials = () => fetchAPI<Testimonial[]>("/api/testimonials"
 export const getCertificates = () => fetchAPI<Certificate[]>("/api/certificates");
 export const getWorkouts = () => fetchAPI<Workout[]>("/api/workouts");
 export const getWorkoutSummary = () => fetchAPI<WorkoutSummary>("/api/workouts/summary");
-
-export const getDailyViews = () => fetchAPI<DailyViewsResponse>("/api/blog/views/daily");
 
 export const getBlogViewsSummary = () => fetchAPI<BlogViewsSummary>("/api/blog/views/summary");

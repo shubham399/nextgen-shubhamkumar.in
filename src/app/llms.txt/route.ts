@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getMe, getExperience, getSkills, getServices } from "@/lib/api";
 import { wisp } from "@/lib/wisp";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 86400;
 
 export async function GET() {
   const [me, experience, skills, services, blogResult] = await Promise.all([

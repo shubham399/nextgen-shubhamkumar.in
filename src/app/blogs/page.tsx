@@ -8,7 +8,7 @@ import SectionHeader from "@/components/ui/SectionHeader";
 import BlogListClient from "@/components/sections/BlogListClient";
 import BlogCtaSection from "@/components/sections/BlogCtaSection";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -50,14 +50,13 @@ export default async function BlogListing() {
     getMe(), getSocials(), getNav(),
   ]);
 
-  let result = { posts: [], pagination: { page: 1, limit: 6, totalPages: 0, totalPosts: 0, nextPage: null, prevPage: null } } as GetPostsResult;
+  let posts: GetPostsResult["posts"] = [];
   let publishedTags: { id: string; name: string; description: string | null }[] = [];
   let initialLoadFailed = false;
   try {
-    result = await wisp.getPosts({ page: 1, limit: 6 });
-    const allPublished = await wisp.getPosts({ limit: "all" });
+    posts = (await wisp.getPosts({ limit: "all" })).posts;
     const tagMap = new Map<string, { id: string; name: string; description: string | null }>();
-    for (const post of allPublished.posts) {
+    for (const post of posts) {
       for (const tag of post.tags) {
         if (!tagMap.has(tag.id)) tagMap.set(tag.id, { id: tag.id, name: tag.name, description: null });
       }
@@ -82,8 +81,7 @@ export default async function BlogListing() {
           <div className="h-px bg-divider mb-14" />
 
           <BlogListClient
-            initialPosts={result.posts}
-            initialPagination={result.pagination}
+            posts={posts}
             allTags={publishedTags}
             initialLoadFailed={initialLoadFailed}
           />

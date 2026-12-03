@@ -10,6 +10,8 @@ import GitHubPRs from "@/components/sections/GitHubPRs";
 import Navigation from "@/components/sections/Navigation";
 import Footer from "@/components/sections/Footer";
 
+export const revalidate = 86400;
+
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Dashboard — Shubham Kumar",
@@ -21,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 async function getGitHubStats() {
   try {
     const res = await fetch("https://api.github.com/users/shubham399", {
-      next: { revalidate: 3600 },
+      next: { revalidate: 86400 },
     });
     if (!res.ok) return null;
     const data = await res.json();
@@ -34,7 +36,7 @@ async function getGitHubStats() {
 async function getTwitterFollowers(): Promise<number | null> {
   try {
     const res = await fetch("https://api.vxtwitter.com/shubhkumar01", {
-      next: { revalidate: 3600 },
+      next: { revalidate: 86400 },
     });
     if (!res.ok) return null;
     const data = await res.json();
