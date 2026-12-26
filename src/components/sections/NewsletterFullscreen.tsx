@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Icon } from "@iconify/react";
 import { subscribeEmail } from "@/lib/subscribe";
 import { track } from "@/lib/mixpanel";
+import ConfirmEmail from "@/components/ui/ConfirmEmail";
 import Turnstile from "@/components/ui/Turnstile";
 import { usePathname } from "next/navigation";
 
@@ -13,7 +14,7 @@ const LS_SUBSCRIBED = "nl-subscribed";
 const LS_SEEN_AT = "nl-fullscreen-seen-at";
 const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
 
-type Stage = "hidden" | "visible" | "loading" | "success" | "error";
+type Stage = "hidden" | "visible" | "confirm" | "loading" | "success" | "error";
 
 interface NewsletterFullscreenProps {
   name: string;
@@ -76,6 +77,7 @@ export default function NewsletterFullscreen({
   const isOpen =
     pathname === "/" &&
     (stage === "visible" ||
+      stage === "confirm" ||
       stage === "loading" ||
       stage === "success" ||
       stage === "error");
@@ -117,14 +119,20 @@ export default function NewsletterFullscreen({
     };
   }, [dismiss, isOpen]);
 
+  const confirming = stage === "confirm" || stage === "loading";
+
   const subscribe = async (form: HTMLFormElement) => {
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setErrMsg("Enter a valid email address.");
       setStage("error");
       return;
     }
-    setStage("loading");
     setErrMsg("");
+    if (stage !== "confirm") {
+      setStage("confirm");
+      return;
+    }
+    setStage("loading");
     try {
       const res = await subscribeEmail(email, form, "fullscreen");
       if (res.ok) {
@@ -201,10 +209,10 @@ export default function NewsletterFullscreen({
                   />
                 </div>
                 <h2 className="mb-2 font-headline text-2xl font-bold tracking-tighter text-on-surface">
-                  Check your inbox
+                  You&apos;re in
                 </h2>
                 <p className="mb-6 font-body text-sm text-on-surface-variant">
-                  Click the link in the email to confirm your subscription. It works for 7 days.
+                  A welcome note is on its way to your inbox.
                 </p>
                 <button
                   type="button"
@@ -277,7 +285,7 @@ export default function NewsletterFullscreen({
                   <label htmlFor={emailId} className="sr-only">
                     Email address
                   </label>
-                  <div className="flex flex-col gap-2 sm:flex-row">
+                  <div className={`${confirming ? "hidden" : "flex"} flex-col gap-2 sm:flex-row`}>
                     <input
                       id={emailId}
                       name="email"
@@ -288,19 +296,25 @@ export default function NewsletterFullscreen({
                       onChange={(event) => setEmail(event.target.value)}
                       placeholder="you@example.com…"
                       required
-                      disabled={stage === "loading"}
                       aria-invalid={stage === "error"}
                       aria-describedby={stage === "error" ? errorId : undefined}
                       className="form-control min-w-0 flex-1"
                     />
                     <button
                       type="submit"
-                      disabled={stage === "loading"}
                       className="btn-primary flex-shrink-0"
                     >
-                      {stage === "loading" ? "Subscribing…" : "Subscribe"}
+                      Subscribe
                     </button>
                   </div>
+                  {confirming && (
+                    <ConfirmEmail
+                      email={email}
+                      inputId={emailId}
+                      loading={stage === "loading"}
+                      onEdit={() => setStage("visible")}
+                    />
+                  )}
                   <Turnstile action="newsletter" />
                 </form>
 

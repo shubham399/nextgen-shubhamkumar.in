@@ -18,6 +18,8 @@ const SITE_KEY =
   process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "0x4AAAAAAGXR8echRl335Gx6";
 
 // Cloudflare Turnstile. Puts a hidden `cf-turnstile-response` input inside the parent form.
+// Cloudflare owns the colours inside its iframe (only light or dark), so we shape the outside:
+// the clip cuts off its 1px border and rounds it like our form controls.
 // Stays invisible unless Cloudflare wants the visitor to click.
 // Place it outside flex rows: when the challenge shows it stretches to the full form width.
 export default function Turnstile({
@@ -40,7 +42,6 @@ export default function Turnstile({
         appearance: "interaction-only",
         size: "flexible",
         "before-interactive-callback": () => setInteractive(true),
-        "after-interactive-callback": () => setInteractive(false),
       });
     }
   };
@@ -56,9 +57,7 @@ export default function Turnstile({
       <div
         ref={ref}
         data-turnstile
-        className={
-          `${interactive ? "mt-3" : ""} ${className}`.trim() || undefined
-        }
+        className={`[clip-path:inset(1px_round_0.5rem)] ${interactive ? "mt-3" : ""} ${className}`}
       />
     </>
   );

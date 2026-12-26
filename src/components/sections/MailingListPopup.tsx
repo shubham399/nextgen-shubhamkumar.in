@@ -117,8 +117,8 @@ export default function MailingListPopup({ cta }: Props) {
                       <Icon icon="ion:mail-unread" width={20} className="text-primary" />
                     </div>
                     <div className="min-w-0">
-                      <p className="font-headline text-sm font-bold tracking-tight text-on-surface">Check your inbox.</p>
-                      <p className="font-body text-xs text-content-muted">Click the link in the email to confirm.</p>
+                      <p className="font-headline text-sm font-bold tracking-tight text-on-surface">You&apos;re in.</p>
+                      <p className="font-body text-xs text-content-muted">A welcome note is on its way to your inbox.</p>
                     </div>
                   </div>
                 ) : stage === "error" && errMsg ? (
