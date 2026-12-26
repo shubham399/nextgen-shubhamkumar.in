@@ -335,8 +335,8 @@ export default async function ConsultingPage() {
         <section id="pricing" className="section-base">
           <SectionHeader
             label="Pricing"
-            title="Simple, transparent"
-            description="Fair rates for serious work. No hidden fees."
+            title="Ways to work together"
+            description="The price depends on the work. We can agree on it during the first call."
           />
           <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
             <StaggerItem>
@@ -345,10 +345,9 @@ export default async function ConsultingPage() {
                   Short Term
                 </h3>
                 <div className="flex items-baseline gap-1 mb-4">
-                  <span className="font-headline text-3xl font-bold tracking-tighter text-primary">
-                    $30
+                  <span className="font-headline text-2xl font-bold tracking-tighter text-primary">
+                    Let&rsquo;s discuss
                   </span>
-                  <span className="font-body text-sm text-content-muted">/hr</span>
                 </div>
                 <p className="font-body text-sm text-content-muted leading-relaxed mb-6">
                   Pay-as-you-go for quick problems, code reviews, or architecture calls.
@@ -383,10 +382,9 @@ export default async function ConsultingPage() {
                   Discounted
                 </h3>
                 <div className="flex items-baseline gap-1 mb-4">
-                  <span className="font-headline text-3xl font-bold tracking-tighter text-primary">
-                    $25
+                  <span className="font-headline text-2xl font-bold tracking-tighter text-primary">
+                    Let&rsquo;s discuss
                   </span>
-                  <span className="font-body text-sm text-content-muted">/hr</span>
                 </div>
                 <p className="font-body text-sm text-content-muted leading-relaxed mb-6">
                   For startups and repeat clients who need ongoing support.
