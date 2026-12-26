@@ -34,6 +34,7 @@ export async function GET() {
     `- [Dashboard](https://www.shubhkumar.in/dashboard): Workout tracker, social metrics, and blog analytics`,
     `- [Health](https://www.shubhkumar.in/health): Workout session tracker with calendar, streaks, and stats`,
     `- [Consulting](https://www.shubhkumar.in/consulting): Booking page for consulting sessions`,
+    `- [Sponsor](https://www.shubhkumar.in/sponsor): Sponsored posts, hands-on reviews, and articles for developer tool companies`,
     "",
     "## Experience",
     ...experience

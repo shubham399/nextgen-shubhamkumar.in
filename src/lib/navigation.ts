@@ -15,6 +15,7 @@ export const NAV_LINKS: NavLink[] = [
 
 export const FOOTER_NAV_LINKS: NavLink[] = [
   ...NAV_LINKS,
+  { label: "Sponsor", href: "/sponsor" },
   { label: "Newsletter", href: "/newsletter" },
   { label: "Dashboard", href: "/dashboard" },
   { label: "RSS", href: "/rss" },
