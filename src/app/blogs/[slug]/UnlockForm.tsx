@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useBrowserValue } from "@/lib/useBrowserValue";
 
 export default function UnlockForm({
   slug,
@@ -11,7 +12,7 @@ export default function UnlockForm({
   publicTime: number;
   action: (formData: FormData) => void | Promise<void>;
 }) {
-  const [wrong, setWrong] = useState(false);
+  const wrong = useBrowserValue(() => new URLSearchParams(location.search).get("pw") === "wrong", false);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -20,10 +21,11 @@ export default function UnlockForm({
     if (password) {
       // Share link: the dynamic page checks the password.
       location.replace(`${read}?password=${encodeURIComponent(password)}`);
-    } else if (params.get("pw") === "wrong") {
-      // Stop here, or a stale cookie would redirect back and forth.
-      setWrong(true);
-    } else if (Date.now() >= publicTime || document.cookie.split("; ").includes("blog_pw_ok=1")) {
+    } else if (
+      // After a wrong password stay here, or a stale cookie would redirect back and forth.
+      params.get("pw") !== "wrong" &&
+      (Date.now() >= publicTime || document.cookie.split("; ").includes("blog_pw_ok=1"))
+    ) {
       // Post went public since this page was cached, or this reader already unlocked it.
       location.replace(read);
     }

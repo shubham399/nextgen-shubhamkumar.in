@@ -4,6 +4,8 @@
 
 @layer base {
   html {
+    /* Framer Motion measures the hero's scroll position against this element. */
+    position: relative;
     scroll-behavior: smooth;
     scroll-padding-top: 7rem;
     color-scheme: dark;

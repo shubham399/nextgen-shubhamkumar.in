@@ -51,10 +51,7 @@ export default function NewsletterFullscreen({
   const pathname = usePathname();
 
   useEffect(() => {
-    if (pathname !== "/") {
-      setStage("hidden");
-      return;
-    }
+    if (pathname !== "/") return;
     if (readStorage(LS_SUBSCRIBED)) return;
     const seenAt = readStorage(LS_SEEN_AT);
     if (seenAt) {
@@ -65,7 +62,10 @@ export default function NewsletterFullscreen({
       setStage("visible");
       track("Newsletter Prompt Shown", { source: "fullscreen" });
     }, 2000);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      setStage("hidden");
+    };
   }, [pathname]);
 
   const dismiss = useCallback(() => {

@@ -1,3 +1,4 @@
+import Script from "next/script";
 import type { Metadata, Viewport } from "next";
 import { MotionConfig } from "framer-motion";
 import { Space_Grotesk, Inter } from "next/font/google";
@@ -9,6 +10,7 @@ import { getMe, getPublicMetadata } from "@/lib/api";
 import type { PublicMetadata } from "@/types";
 import { defaultPalette, theme, themeCss } from "@/lib/theme";
 import { allPaletteCss, allPaletteInitScript } from "@/lib/palette-candidates";
+import InlineScript from "@/components/ui/InlineScript";
 import ThemePicker from "@/components/ui/ThemePicker";
 import MixpanelInit from "@/components/ui/MixpanelInit";
 
@@ -118,6 +120,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`dark ${spaceGrotesk.variable} ${inter.variable}`}
       suppressHydrationWarning
     >
@@ -128,7 +131,7 @@ export default async function RootLayout({
         <link rel="dns-prefetch" href="https://sandbox.picasso.juspay.in" />
         <link rel="dns-prefetch" href="https://utfs.io" />
         <style id="theme-vars" dangerouslySetInnerHTML={{ __html: paletteCss }} />
-        {restoreScript ? <script dangerouslySetInnerHTML={{ __html: restoreScript }} /> : null}
+        {restoreScript ? <InlineScript html={restoreScript} /> : null}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -143,7 +146,7 @@ export default async function RootLayout({
             <Analytics />
             <MixpanelInit />
             <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID!} />
-            <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "81cd3bc5c97945c4b8b57909f87a3926"}'></script>
+            <Script src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "81cd3bc5c97945c4b8b57909f87a3926"}' />
           </div>
         </MotionConfig>
       </body>

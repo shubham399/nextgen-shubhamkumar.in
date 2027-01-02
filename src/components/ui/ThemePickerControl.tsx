@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { defaultPaletteName, themeStorageKey, type PaletteName } from "@/lib/theme";
 import { allPalettes, allPaletteNames } from "@/lib/palette-candidates";
@@ -16,15 +16,14 @@ import { allPalettes, allPaletteNames } from "@/lib/palette-candidates";
  * chart series included, so the switch needs no re-render of the page itself.
  */
 export default function ThemePickerControl() {
-  const [active, setActive] = useState<PaletteName>(defaultPaletteName);
-  const groupRef = useRef<HTMLDivElement>(null);
-
   // The pre-paint script may already have switched palettes by the time this
   // runs, so adopt whatever is on <html> rather than assuming the default.
-  useEffect(() => {
+  // `ThemePicker` loads this in the browser only, so `document` always exists.
+  const [active, setActive] = useState<PaletteName>(() => {
     const current = document.documentElement.getAttribute("data-theme");
-    if (current && allPaletteNames().includes(current)) setActive(current);
-  }, []);
+    return current && allPaletteNames().includes(current) ? current : defaultPaletteName;
+  });
+  const groupRef = useRef<HTMLDivElement>(null);
 
   const select = useCallback((name: PaletteName) => {
     setActive(name);

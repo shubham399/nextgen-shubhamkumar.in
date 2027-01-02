@@ -7,6 +7,7 @@ import { Icon } from "@iconify/react";
 import { StaggerContainer, StaggerItem } from "../ui/AnimateOnScroll";
 import type { GetPostsResult, GetTagsResult } from "@/lib/wisp";
 import { track } from "@/lib/mixpanel";
+import { useBrowserValue } from "@/lib/useBrowserValue";
 
 const PAGE_SIZE = 6;
 
@@ -20,19 +21,24 @@ export default function BlogListClient({ posts: allPosts, allTags, initialLoadFa
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [filtersReady, setFiltersReady] = useState(false);
-  const [visible, setVisible] = useState(PAGE_SIZE);
+  const [loaded, setLoaded] = useState({ filter: "", count: PAGE_SIZE });
+  const inBrowser = useBrowserValue(() => true, false);
   const error = initialLoadFailed ? "Posts could not be loaded." : "";
   const trackTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  useEffect(() => {
-    const restoreFilters = () => {
-      const params = new URLSearchParams(window.location.search);
-      setSearchQuery(params.get("query") ?? "");
-      const tag = params.get("tag");
-      setSelectedTags(tag ? [tag] : []);
-    };
-    restoreFilters();
+  const restoreFilters = () => {
+    const params = new URLSearchParams(window.location.search);
+    setSearchQuery(params.get("query") ?? "");
+    const tag = params.get("tag");
+    setSelectedTags(tag ? [tag] : []);
+  };
+
+  if (inBrowser && !filtersReady) {
     setFiltersReady(true);
+    restoreFilters();
+  }
+
+  useEffect(() => {
     window.addEventListener("popstate", restoreFilters);
     return () => window.removeEventListener("popstate", restoreFilters);
   }, []);
@@ -58,7 +64,6 @@ export default function BlogListClient({ posts: allPosts, allTags, initialLoadFa
   }, [allPosts, searchQuery, selectedTags]);
 
   useEffect(() => {
-    setVisible(PAGE_SIZE);
     if (!filtersReady || (!searchQuery.trim() && selectedTags.length === 0)) return;
     trackTimerRef.current = setTimeout(() => {
       track("Blog List Filtered", {
@@ -70,6 +75,9 @@ export default function BlogListClient({ posts: allPosts, allTags, initialLoadFa
     return () => clearTimeout(trackTimerRef.current);
   }, [searchQuery, selectedTags, filtersReady, filtered.length]);
 
+  // "Load more" counts only for the filter it was clicked on, so a new filter starts at one page.
+  const filter = `${selectedTags[0] ?? ""}|${searchQuery}`;
+  const visible = loaded.filter === filter ? loaded.count : PAGE_SIZE;
   const posts = filtered.slice(0, visible);
   const hasMore = filtered.length > visible;
 
@@ -229,7 +237,7 @@ export default function BlogListClient({ posts: allPosts, allTags, initialLoadFa
 
           {hasMore && (
             <div className="flex justify-center py-8">
-              <button type="button" onClick={() => setVisible((n) => n + PAGE_SIZE)} className="btn-ghost">
+              <button type="button" onClick={() => setLoaded({ filter, count: visible + PAGE_SIZE })} className="btn-ghost">
                 Load more posts
               </button>
             </div>
