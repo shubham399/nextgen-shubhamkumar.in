@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Icon } from "@iconify/react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { Testimonial } from "@/types";
 import SectionHeader from "../ui/SectionHeader";
 
@@ -15,20 +15,15 @@ function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString("en-US", {
     month: "short",
     year: "numeric",
+    timeZone: "UTC",
   });
 }
 
 function FeaturedTestimonial({ testimonial }: { testimonial: Testimonial }) {
   return (
-    <article className="surface-card flex h-full min-h-0 flex-col gap-7 p-7 sm:p-10">
-      <div className="flex min-h-11 flex-shrink-0 items-center justify-between gap-4">
-        <p className="signal-label">Selected note</p>
-        <span className="font-headline text-4xl leading-none text-primary/50" aria-hidden="true">
-          &ldquo;
-        </span>
-      </div>
+    <article className="surface-card flex h-full min-h-0 flex-col gap-5 p-5 sm:p-8">
       <div className="relative min-h-0 flex-1">
-        <blockquote className="h-full max-w-3xl overflow-y-auto overscroll-contain pr-2 font-headline text-xl leading-[1.4] tracking-tight text-on-surface lg:text-2xl">
+        <blockquote tabIndex={0} className="h-full max-w-3xl overflow-y-auto overscroll-contain pb-14 pr-2 font-body text-base leading-relaxed text-on-surface sm:text-lg">
           {testimonial.text.replace(/—/g, "-")}
         </blockquote>
         <div
@@ -70,14 +65,7 @@ export default function Testimonials({ testimonials }: TestimonialsProps) {
   const [isInteracting, setIsInteracting] = useState(false);
   const [isManuallyPaused, setIsManuallyPaused] = useState(false);
   const isPaused = isInteracting || isManuallyPaused;
-  const sectionRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion() ?? false;
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-  const noteY = useTransform(scrollYProgress, [0, 1], shouldReduceMotion ? [0, 0] : [18, -18]);
-  const listY = useTransform(scrollYProgress, [0, 1], shouldReduceMotion ? [0, 0] : [-12, 12]);
   const activeTestimonial = testimonials[activeIdx] ?? testimonials[0];
 
   useEffect(() => {
@@ -93,7 +81,6 @@ export default function Testimonials({ testimonials }: TestimonialsProps) {
   return (
     <section
       id="testimonials"
-      ref={sectionRef}
       className="section-base"
       onMouseEnter={() => setIsInteracting(true)}
       onMouseLeave={() => setIsInteracting(false)}
@@ -109,9 +96,9 @@ export default function Testimonials({ testimonials }: TestimonialsProps) {
       {!activeTestimonial ? (
         <p className="font-body text-sm text-on-surface-variant">New references are on the way.</p>
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:h-[30rem] lg:grid-cols-12 lg:grid-rows-1">
+        <div className="grid grid-cols-1 gap-5 lg:h-[30rem] lg:grid-cols-12 lg:grid-rows-1">
           <div className="min-h-0 lg:col-span-7">
-            <motion.div style={{ y: noteY }} className="h-full min-h-0">
+            <div className="h-[28rem] lg:h-full">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeTestimonial.name}
@@ -124,24 +111,22 @@ export default function Testimonials({ testimonials }: TestimonialsProps) {
                   <FeaturedTestimonial testimonial={activeTestimonial} />
                 </motion.div>
               </AnimatePresence>
-            </motion.div>
+            </div>
           </div>
 
-          <motion.div style={{ y: listY }} className="flex h-full flex-col lg:col-span-5">
-            <div className="mb-4 flex min-h-11 flex-shrink-0 items-center justify-between gap-3">
-              <p className="signal-label">More notes</p>
-              {!shouldReduceMotion && (
-                <button
-                  type="button"
-                  onClick={() => setIsManuallyPaused((paused) => !paused)}
-                  aria-pressed={isManuallyPaused}
-                  aria-label={isManuallyPaused ? "Resume notes rotation" : "Pause notes rotation"}
-                  className="interactive-surface flex min-h-11 items-center gap-1.5 rounded-lg px-3 font-label text-xs font-medium text-content-subtle hover:text-on-surface"
-                >
-                  <Icon icon={isManuallyPaused ? "ion:play" : "ion:pause"} width={13} />
-                  {isManuallyPaused ? "Play" : "Pause"}
-                </button>
-              )}
+          <div className="flex h-full min-h-0 flex-col lg:col-span-5">
+            <div className="mb-2 flex min-h-11 flex-shrink-0 items-center justify-between gap-3">
+              <h3 className="font-headline text-sm font-semibold tracking-tight text-on-surface">More notes</h3>
+              <button
+                type="button"
+                onClick={() => setIsManuallyPaused((paused) => !paused)}
+                aria-pressed={isManuallyPaused}
+                aria-label={isManuallyPaused ? "Resume notes rotation" : "Pause notes rotation"}
+                className="interactive-surface flex min-h-11 items-center gap-1.5 rounded-lg px-3 font-label text-xs font-medium text-content-muted hover:text-on-surface motion-reduce:hidden"
+              >
+                <Icon icon={isManuallyPaused ? "ion:play" : "ion:pause"} width={13} />
+                {isManuallyPaused ? "Play" : "Pause"}
+              </button>
             </div>
             <div className="relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">
               {testimonials.map((testimonial, index) => (
@@ -174,13 +159,10 @@ export default function Testimonials({ testimonials }: TestimonialsProps) {
                       {testimonial.destination.replace(/—/g, "-")}
                     </span>
                   </span>
-                  <span className="font-label text-xs text-content-subtle">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
                 </button>
               ))}
             </div>
-          </motion.div>
+          </div>
         </div>
       )}
     </section>

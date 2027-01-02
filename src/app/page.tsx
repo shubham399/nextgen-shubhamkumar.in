@@ -20,15 +20,6 @@ import Testimonials from "@/components/sections/Testimonials";
 import Certificates from "@/components/sections/Certificates";
 import Contact from "@/components/sections/Contact";
 import Footer from "@/components/sections/Footer";
-import Divider from "@/components/ui/Divider";
-
-function SectionDivider() {
-  return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <Divider />
-    </div>
-  );
-}
 
 // All data fetched in parallel on the server
 export default async function Home() {
@@ -69,27 +60,13 @@ export default async function Home() {
       <Navigation me={me} nav={nav} socials={socials} />
 
       <main id="main-content" tabIndex={-1}>
-        <Hero me={me} socials={socials} nav={nav} experience={experience} />
-
-        <SectionDivider />
-        <About me={me} contacts={contacts} experience={experience} />
-
-        <SectionDivider />
+        <Hero me={me} socials={socials} nav={nav} />
+        <About experience={experience} />
         <ExperienceSection experiences={experience} />
-
-        <SectionDivider />
         <Skills skills={skills} />
-
-        <SectionDivider />
         <Services services={services} />
-
-        <SectionDivider />
         <Testimonials testimonials={testimonials} />
-
-        <SectionDivider />
         <Certificates certificates={certificates} />
-
-        <SectionDivider />
         <Contact contacts={contacts} me={me} socials={socials} />
       </main>
 

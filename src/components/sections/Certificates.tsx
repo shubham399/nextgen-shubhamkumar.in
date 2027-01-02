@@ -12,9 +12,8 @@ export default function Certificates({ certificates }: CertificatesProps) {
   return (
     <section id="certificates" className="section-base">
       <SectionHeader
-        label="Credentials"
         title="A few credentials"
-        description="Formal training that supports the practical work."
+        description="Formal training that supports the practical work. Each one links to its verified credential."
       />
 
       <StaggerContainer className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -24,7 +23,7 @@ export default function Certificates({ certificates }: CertificatesProps) {
               href={certificate.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="interactive-surface group flex h-full items-start gap-4 rounded-2xl bg-surface-container-low p-5 sm:p-6"
+              className="interactive-surface group flex h-full items-start gap-4 rounded-xl bg-surface-container-low p-5 sm:p-6"
             >
               <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-container-high p-1.5">
                 <Image
@@ -38,17 +37,13 @@ export default function Certificates({ certificates }: CertificatesProps) {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <p className="font-headline text-sm font-semibold text-primary">
+                  <p className="font-headline text-sm font-semibold text-on-surface-variant">
                     {certificate.issuer}
                   </p>
                   <p className="font-label text-xs text-content-muted">{certificate.issuedAt}</p>
                 </div>
-                <p className="mt-2 font-headline font-semibold leading-snug text-on-surface transition-colors group-hover:text-primary group-focus-visible:text-primary">
+                <p className="mt-1 font-headline font-semibold leading-snug text-on-surface transition-colors group-hover:text-primary group-focus-visible:text-primary">
                   {certificate.title}
-                </p>
-                <p className="mt-4 flex items-center gap-1.5 font-label text-xs text-tertiary">
-                  <Icon icon="ion:checkmark-circle-outline" width={14} aria-hidden="true" />
-                  Verified credential
                 </p>
               </div>
               <Icon

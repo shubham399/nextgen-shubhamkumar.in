@@ -48,7 +48,7 @@ export default function NewsletterSubscribe() {
   };
 
   return (
-    <div className="mx-auto max-w-lg">
+    <div className="max-w-lg">
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -97,20 +97,20 @@ export default function NewsletterSubscribe() {
             onEdit={() => setStage("idle")}
           />
         )}
+        {stage === "error" && (
+          <p
+            id={errorId}
+            className="mt-2 font-body text-xs text-error"
+            role="alert"
+          >
+            {errMsg}
+          </p>
+        )}
+        <p className="mt-2 font-body text-xs text-content-muted">
+          No spam. Unsubscribe anytime.
+        </p>
         <Turnstile action="newsletter" />
       </form>
-      {stage === "error" && (
-        <p
-          id={errorId}
-          className="mt-2 text-center font-body text-xs text-error"
-          role="alert"
-        >
-          {errMsg}
-        </p>
-      )}
-      <p className="mt-2 text-center font-body text-xs text-content-muted">
-        No spam. Unsubscribe anytime.
-      </p>
     </div>
   );
 }

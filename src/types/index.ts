@@ -104,11 +104,13 @@ export interface WorkoutSummary {
   calendar: Record<string, string>;
 }
 
-export interface DailyViewsResponse {
-  days: { date: string; views: number }[];
-}
-
-export interface BlogViewsSummary {
-  total: number;
-  daily: Record<string, number>;
+export interface PublicMetadata {
+  title: string;
+  description: string;
+  url: string;
+  siteName: string;
+  author: string;
+  twitter: string;
+  keywords: string[];
+  images: { url: string; width?: number; height?: number; alt?: string }[];
 }

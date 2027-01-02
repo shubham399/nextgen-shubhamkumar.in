@@ -4,9 +4,9 @@ import { Space_Grotesk, Inter } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next"
 import NewsletterFullscreen from "@/components/sections/NewsletterFullscreen";
-import AnimatedBackground from "@/components/ui/AnimatedBackground";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { getMe } from "@/lib/api";
+import { getMe, getPublicMetadata } from "@/lib/api";
+import type { PublicMetadata } from "@/types";
 import { defaultPalette, theme, themeCss } from "@/lib/theme";
 import { allPaletteCss, allPaletteInitScript } from "@/lib/palette-candidates";
 import ThemePicker from "@/components/ui/ThemePicker";
@@ -42,17 +42,9 @@ export const viewport: Viewport = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  let data;
-  const BASE_URL = process.env.API_URL || "http://localhost:3001";
+  let data: Partial<PublicMetadata>;
   try {
-    const res = await fetch(
-      `${BASE_URL}/api/publicmetadata`,
-      {
-        next: { revalidate: 86400 }, // 1 day
-      }
-    );
-
-    data = await res.json();
+    data = await getPublicMetadata();
   } catch {
     data = {
       title: "Shubham Kumar",
@@ -64,7 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: data.title,
     description: data.description,
     keywords: data.keywords,
-    authors: [{ name: data.author, url: data.url }],
+    authors: data.author ? [{ name: data.author, url: data.url }] : undefined,
     creator: data.author,
 
     icons: {
@@ -143,7 +135,6 @@ export default async function RootLayout({
         />
       </head>
       <body className="antialiased bg-surface text-on-surface font-body">
-        <AnimatedBackground />
         <MotionConfig reducedMotion="user">
           <div className="relative z-10">
             {children}

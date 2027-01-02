@@ -29,7 +29,7 @@ export default function Footer({ me, socials, nav }: FooterProps) {
             <p className="font-label text-xs font-semibold tracking-widest uppercase text-on-surface-variant mb-4">
               Navigation
             </p>
-            <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-2">
               {FOOTER_NAV_LINKS.map((link) => (
                 <a
                   key={link.href}

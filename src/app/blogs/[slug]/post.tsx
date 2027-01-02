@@ -176,7 +176,7 @@ export function PostView({
       {unlocked && <TrackOnMount event="Blog Post Unlocked" props={{ slug, title }} />}
       <Navigation me={me} nav={nav} socials={socials} />
       <main id="main-content" tabIndex={-1}>
-        <article className="section-base pt-36">
+        <article className="section-base pt-28 md:pt-32">
           <Link
             href="/blogs"
             className="inline-flex items-center gap-1.5 font-body text-sm text-content-muted hover:text-primary transition-colors mb-8"
@@ -194,13 +194,14 @@ export function PostView({
             </h1>
             <div className="flex flex-wrap justify-between items-center gap-2">
               <span className="font-label text-xs text-content-muted">
-                About {getReadTime(content)} min read
+                {Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "Asia/Kolkata" }).format(
+                  new Date(publishedAt || createdAt)
+                )}
+                {" · "}About {getReadTime(content)} min read
               </span>
               <BlogViewCounter slug={slug} meta={postMeta} />
             </div>
           </header>
-
-          <div className="h-px bg-divider mb-10" />
 
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-10">
             <div
@@ -211,27 +212,17 @@ export function PostView({
               <BlogToc items={tableOfContents} />
             </aside>
           </div>
+          <div className="mt-8 flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <span key={tag.id} className="badge">
+                #{tag.name}
+              </span>
+            ))}
+          </div>
           <TrackReadEnd event="Blog Post Read" props={{ slug, ...postMeta }} />
         </article>
 
         <BlogCtaSection cta={cta} />
-
-        <section className="section-base">
-          <div className="flex justify-between items-start gap-4 mb-12">
-            <div className="flex flex-wrap gap-2">
-              {tags.map((tag) => (
-                <span key={tag.id} className="badge px-2 py-0.5">
-                  #{tag.name}
-                </span>
-              ))}
-            </div>
-            <span className="font-label text-xs text-content-muted shrink-0">
-              {Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" }).format(
-                new Date(publishedAt || createdAt)
-              )}
-            </span>
-          </div>
-        </section>
 
         <section className="section-base">
           <AnimateOnScroll>
@@ -252,7 +243,7 @@ export function PostView({
                 <StaggerItem key={post.id}>
                   <Link
                     href={`/blogs/${post.slug}`}
-                    className="group flex flex-col bg-surface-container-low rounded-2xl overflow-hidden transition-colors duration-200 h-full hover:bg-surface-container"
+                    className="group flex flex-col bg-surface-container-low rounded-xl overflow-hidden transition-colors duration-200 h-full hover:bg-surface-container"
                   >
                     <div className="relative w-full aspect-video overflow-hidden bg-surface-container">
                       {post.image ? (
@@ -271,7 +262,7 @@ export function PostView({
                     </div>
                     <div className="flex-1 p-5 flex flex-col gap-3">
                       <span className="font-label text-xs text-content-muted">
-                        {Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(
+                        {Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "Asia/Kolkata" }).format(
                           new Date(post.publishedAt || post.createdAt)
                         )}
                       </span>
@@ -283,10 +274,6 @@ export function PostView({
                           {post.description}
                         </p>
                       )}
-                      <div className="flex items-center gap-1 text-primary text-xs font-headline font-semibold mt-auto pt-1">
-                        Read more
-                        <Icon icon="ion:arrow-forward" width={12} />
-                      </div>
                     </div>
                   </Link>
                 </StaggerItem>

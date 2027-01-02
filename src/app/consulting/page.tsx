@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { getMe, getTestimonials, getSocials, getNav, getExperience, getContacts } from "@/lib/api";
-import type { Experience } from "@/types";
+import { getProof } from "@/lib/proof";
 import Navigation from "@/components/sections/Navigation";
 import Footer from "@/components/sections/Footer";
 import SectionHeader from "@/components/ui/SectionHeader";
 import AnimateOnScroll, { StaggerContainer, StaggerItem } from "@/components/ui/AnimateOnScroll";
+import CompanyLogo from "@/components/ui/CompanyLogo";
+import FeatureGrid from "@/components/ui/FeatureGrid";
+import StatGrid from "@/components/ui/StatGrid";
 import CTA from "@/components/sections/CTA";
 import Image from "next/image";
 import { Icon } from "@iconify/react";
@@ -12,81 +15,64 @@ import { UTMLink } from "@/components/ui/UTMLink";
 import Testimonials from "@/components/sections/Testimonials";
 import Contact from "@/components/sections/Contact";
 
-const LIGHT_MODE_LOGOS = new Set(["AirFi", "Alaan"]);
-
-function logoContainerClass(company: string) {
-  return LIGHT_MODE_LOGOS.has(company) ? "bg-on-surface" : "bg-surface-container";
-}
-
-function getYearsOfExperience(experience: Experience[]): string {
-  const starts = experience
-    .filter((entry) => !entry.skip)
-    .map((entry) => new Date(entry.start).getFullYear())
-    .filter((year) => Number.isFinite(year));
-  if (!starts.length) return "0+";
-  return `${new Date().getFullYear() - Math.min(...starts)}+`;
-}
-
 const CONSULTING_SERVICES = [
   {
     title: "System Architecture & Design",
     icon: "ion:layers-outline",
     description:
       "End-to-end system design for platforms processing millions of transactions. Architecture reviews, database modeling, API design, and scalability planning.",
-    iconColor: "text-primary",
   },
   {
     title: "Code Reviews & Quality",
     icon: "ion:code-slash-outline",
     description:
       "Deep-dive code reviews focused on correctness, performance, and maintainability. TypeScript, React, Node.js, Go, Python, and Haskell codebases.",
-    iconColor: "text-secondary",
   },
   {
     title: "Performance Optimization",
     icon: "ion:flash-outline",
     description:
       "Identify and eliminate bottlenecks. Database query optimization, caching strategies, CDN configuration, bundle size reduction, and rendering performance.",
-    iconColor: "text-tertiary",
   },
   {
     title: "Cloud Infrastructure & DevOps",
     icon: "ion:cloud-outline",
     description:
       "Kubernetes cluster setup, CI/CD pipeline design, Terraform infrastructure-as-code, monitoring & observability stacks, and incident response planning.",
-    iconColor: "text-primary",
   },
   {
     title: "Growth & Product Engineering",
     icon: "ion:trending-up-outline",
     description:
       "Build growth loops, referral systems, SEO infrastructure, and product analytics. I've built systems that drove millions in revenue through engineering-led growth.",
-    iconColor: "text-secondary",
   },
   {
     title: "Technical Strategy & Advisory",
     icon: "ion:compass-outline",
     description:
       "Fractional CTO/tech advisor for early-stage startups. Technology selection, team structuring, sprint planning, and helping non-technical founders make informed decisions.",
-    iconColor: "text-tertiary",
   },
 ];
 
 const HONEST_BOUNDARIES = [
   {
     title: "No SEO agencies",
+    icon: "ion:close-circle-outline",
     description: "I don't do keyword stuffing, backlink schemes, or content farms.",
   },
   {
     title: "No simple websites",
+    icon: "ion:close-circle-outline",
     description: "Not building brochure sites or landing pages. I work on complex, high-impact technical problems.",
   },
   {
     title: "No overnight miracles",
+    icon: "ion:close-circle-outline",
     description: "Good architecture takes time. If you need it yesterday, I'm not the right person.",
   },
   {
     title: "No full-time employment",
+    icon: "ion:close-circle-outline",
     description: "I'm available as a consultant or advisor, not as a full-time employee.",
   },
 ];
@@ -116,6 +102,25 @@ export async function generateMetadata(): Promise<Metadata> {
       "Ship faster with expert engineering guidance. System architecture, code reviews, performance optimization, cloud infrastructure, and technical strategy.",
   };
 }
+
+const PRICING = [
+  {
+    title: "Short Term",
+    description: "Pay-as-you-go for quick problems, code reviews, or architecture calls.",
+    features: ["1 hour free consultation", "Hourly billing", "No commitment"],
+  },
+  {
+    title: "Discounted",
+    description: "For startups and repeat clients who need ongoing support.",
+    features: ["1 hour free consultation", "Discounted hourly rate", "Priority support"],
+    popular: true,
+  },
+  {
+    title: "Enterprise",
+    description: "For teams needing deep engagement, retainer, or fractional CTO support.",
+    features: ["1 hour free consultation", "Custom pricing", "Dedicated support"],
+  },
+];
 
 const FAQ_ITEMS = [
   {
@@ -150,36 +155,15 @@ export default async function ConsultingPage() {
     getContacts(),
   ]);
 
-  const proof = [
-    {
-      value: getYearsOfExperience(experience),
-      label: "years shipping",
-      detail: "backend systems since 2018",
-      accent: "text-primary",
-    },
-    {
-      value: "90%",
-      label: "latency removed",
-      detail: "Juspay payout processing",
-      accent: "text-secondary",
-    },
-    {
-      value: "75%+",
-      label: "launch success",
-      detail: "AirFi captive portals",
-      accent: "text-tertiary",
-    },
-  ];
-
   return (
     <>
       <Navigation me={me} nav={nav} socials={socials} />
 
       <main id="main-content">
         {/* Hero */}
-        <section className="section-base pt-24 pb-16 md:pt-32 md:pb-20">
+        <section className="section-base pt-28 md:pt-32">
           <AnimateOnScroll>
-            <p className="text-primary font-label text-xs font-semibold tracking-widest uppercase mb-4">
+            <p className="signal-label mb-4">
               Consulting
             </p>
             <h1 className="font-headline text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tighter text-on-surface mb-6 max-w-4xl">
@@ -193,7 +177,7 @@ export default async function ConsultingPage() {
                 <Icon icon="ion:calendar-outline" width={16} />
                 Schedule a quick call
               </CTA>
-              <span className="font-body text-xs text-content-muted bg-surface-container px-3 py-1.5 rounded-full">
+              <span className="font-body text-xs text-content-muted">
                 First hour free
               </span>
               <a href="#faq" className="btn-ghost">
@@ -204,31 +188,9 @@ export default async function ConsultingPage() {
           </AnimateOnScroll>
 
           <AnimateOnScroll delay={0.15}>
-            <div className="mt-16 grid gap-px overflow-hidden rounded-2xl bg-divider sm:grid-cols-2 lg:grid-cols-4">
-              {proof.map((item, index) => (
-                <div
-                  key={item.label}
-                  className={`bg-surface-container-low p-5 sm:p-6 ${index === 0 ? "sm:col-span-2" : ""}`}
-                >
-                  <p className={`font-headline text-3xl font-bold tracking-tighter ${item.accent}`}>
-                    {item.value}
-                  </p>
-                  <p className="font-headline text-sm font-semibold text-on-surface mt-2">
-                    {item.label}
-                  </p>
-                  <p className="font-body text-xs text-content-muted mt-1 leading-relaxed">
-                    {item.detail}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <StatGrid stats={getProof(experience)} className="mt-12 sm:grid-cols-3" />
           </AnimateOnScroll>
         </section>
-
-        {/* Divider */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-divider" />
-        </div>
 
         {/* What I can help with */}
         <section id="services" className="section-base">
@@ -237,229 +199,74 @@ export default async function ConsultingPage() {
             title="What I can help with"
             description="These are the areas where I consistently deliver the highest impact."
           />
-          <StaggerContainer className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl bg-divider md:grid-cols-2">
-            {CONSULTING_SERVICES.map((service, index) => (
-              <StaggerItem key={service.title}>
-                <div className="group h-full bg-surface-container-low p-7 transition-colors duration-200 hover:bg-surface-container">
-                  <div className="flex items-start gap-4">
-                    <div className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-surface-container ${service.iconColor}`}>
-                      <Icon icon={service.icon} width={20} />
-                    </div>
-                    <div>
-                      <h3 className="font-headline font-bold text-lg tracking-tight text-on-surface mb-3">
-                        {service.title}
-                      </h3>
-                      <p className="font-body text-sm text-content-muted leading-relaxed">
-                        {service.description}
-                      </p>
-                    </div>
-                  </div>
-                  {index === 0 && (
-                    <p className="mt-5 font-label text-xs uppercase tracking-widest text-content-subtle">
-                      Start with the system
-                    </p>
-                  )}
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
+          <FeatureGrid items={CONSULTING_SERVICES} className="md:grid-cols-2" />
         </section>
 
         {/* Honest boundaries */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-divider" />
-        </div>
-
         <section id="boundaries" className="section-base">
           <SectionHeader
             label="Clear boundaries"
             title="What I don't do"
             description="I believe in being upfront. Here's what I won't take on, so we both save time."
           />
-          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {HONEST_BOUNDARIES.map((item) => (
-              <StaggerItem key={item.title}>
-                <div className="flex h-full items-start gap-4 rounded-2xl bg-surface-container-low p-6">
-                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-surface-container mt-0.5">
-                     <Icon icon="ion:close-circle-outline" width={18} className="text-error" />
-                  </div>
-                  <div>
-                    <h3 className="font-headline font-semibold text-base tracking-tight text-on-surface mb-2">
-                      {item.title}
-                    </h3>
-                    <p className="font-body text-sm text-content-muted leading-relaxed">
-                      {item.description}
-                    </p>
-                  </div>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
+          <FeatureGrid items={HONEST_BOUNDARIES} className="md:grid-cols-2" />
         </section>
 
         {/* Who this is for */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-divider" />
-        </div>
-
         <section id="audience" className="section-base">
           <SectionHeader
             label="Who this is for"
             title="Is this you?"
             description="I work best with people who value quality, move fast, and need someone who's been there before."
           />
-          <StaggerContainer className="grid gap-px overflow-hidden rounded-2xl bg-divider md:grid-cols-3">
-            {TARGET_AUDIENCES.map((item) => (
-              <StaggerItem key={item.title}>
-                <div className="h-full bg-surface-container-low p-7">
-                  <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-lg bg-surface-container text-primary">
-                    <Icon icon={item.icon} width={20} />
-                  </div>
-                  <h3 className="font-headline font-bold text-lg tracking-tight text-on-surface mb-3">
-                    {item.title}
-                  </h3>
-                  <p className="font-body text-sm text-content-muted leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
+          <FeatureGrid items={TARGET_AUDIENCES} className="md:grid-cols-3" />
         </section>
 
         {/* Pricing */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-divider" />
-        </div>
-
         <section id="pricing" className="section-base">
           <SectionHeader
             label="Pricing"
             title="Ways to work together"
             description="The price depends on the work. We can agree on it during the first call."
           />
-          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            <StaggerItem>
-              <div className="bg-surface-container-low rounded-2xl p-7 h-full flex flex-col">
-                <h3 className="font-headline font-bold text-lg tracking-tight text-on-surface mb-1">
-                  Short Term
-                </h3>
-                <div className="flex items-baseline gap-1 mb-4">
-                  <span className="font-headline text-2xl font-bold tracking-tighter text-primary">
-                    Let&rsquo;s discuss
-                  </span>
+          <StaggerContainer className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            {PRICING.map((plan) => (
+              <StaggerItem key={plan.title}>
+                <div className={`surface-card flex h-full flex-col p-5 sm:p-6 ${plan.popular ? "ring-1 ring-primary/40" : ""}`}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <h3 className="font-headline text-base font-semibold tracking-tight text-on-surface">{plan.title}</h3>
+                    {plan.popular && <p className="font-label text-xs font-semibold text-primary">Most popular</p>}
+                  </div>
+                  <p className="mt-1 font-headline text-2xl font-bold tracking-tighter text-on-surface">Let&rsquo;s discuss</p>
+                  <p className="mt-3 font-body text-sm leading-relaxed text-content-muted">{plan.description}</p>
+                  <ul className="mb-6 mt-auto space-y-3 pt-6">
+                    {plan.features.map((feature) => (
+                      <li key={feature} className="flex items-center gap-3 font-body text-sm text-on-surface">
+                        <Icon icon="ion:checkmark-circle-outline" width={16} className="shrink-0 text-content-subtle" aria-hidden="true" />
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                  <CTA btn={me.cal} className={`w-full justify-center ${plan.popular ? "btn-primary" : "btn-ghost bg-surface-container"}`}>
+                    <Icon icon="ion:calendar-outline" width={16} />
+                    Schedule a quick call
+                  </CTA>
                 </div>
-                <p className="font-body text-sm text-content-muted leading-relaxed mb-6">
-                  Pay-as-you-go for quick problems, code reviews, or architecture calls.
-                </p>
-                <ul className="space-y-3 mt-auto mb-6">
-                  <li className="flex items-start gap-3">
-                    <Icon icon="ion:checkmark-circle" width={16} className="text-primary mt-0.5 flex-shrink-0" />
-                    <span className="font-body text-sm text-on-surface">1 hour free consultation</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Icon icon="ion:checkmark-circle" width={16} className="text-primary mt-0.5 flex-shrink-0" />
-                    <span className="font-body text-sm text-on-surface">Hourly billing</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Icon icon="ion:checkmark-circle" width={16} className="text-primary mt-0.5 flex-shrink-0" />
-                    <span className="font-body text-sm text-on-surface">No commitment</span>
-                  </li>
-                </ul>
-                <CTA btn={me.cal} className="btn-ghost w-full justify-center mt-auto">
-                  <Icon icon="ion:calendar-outline" width={16} />
-                  Schedule a quick call
-                </CTA>
-              </div>
-            </StaggerItem>
-
-            <StaggerItem>
-              <div className="bg-surface-container-low rounded-2xl p-7 h-full flex flex-col ring-1 ring-primary/30">
-                <p className="mb-3 font-label text-xs font-semibold uppercase tracking-widest text-primary">
-                  Most popular
-                </p>
-                <h3 className="font-headline font-bold text-lg tracking-tight text-on-surface mb-1">
-                  Discounted
-                </h3>
-                <div className="flex items-baseline gap-1 mb-4">
-                  <span className="font-headline text-2xl font-bold tracking-tighter text-primary">
-                    Let&rsquo;s discuss
-                  </span>
-                </div>
-                <p className="font-body text-sm text-content-muted leading-relaxed mb-6">
-                  For startups and repeat clients who need ongoing support.
-                </p>
-                <ul className="space-y-3 mt-auto mb-6">
-                  <li className="flex items-start gap-3">
-                    <Icon icon="ion:checkmark-circle" width={16} className="text-primary mt-0.5 flex-shrink-0" />
-                    <span className="font-body text-sm text-on-surface">1 hour free consultation</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Icon icon="ion:checkmark-circle" width={16} className="text-primary mt-0.5 flex-shrink-0" />
-                    <span className="font-body text-sm text-on-surface">Discounted hourly rate</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Icon icon="ion:checkmark-circle" width={16} className="text-primary mt-0.5 flex-shrink-0" />
-                    <span className="font-body text-sm text-on-surface">Priority support</span>
-                  </li>
-                </ul>
-                <CTA btn={me.cal} className="btn-primary w-full justify-center mt-auto">
-                  <Icon icon="ion:calendar-outline" width={16} />
-                  Schedule a quick call
-                </CTA>
-              </div>
-            </StaggerItem>
-
-            <StaggerItem>
-              <div className="bg-surface-container-low rounded-2xl p-7 h-full flex flex-col">
-                <h3 className="font-headline font-bold text-lg tracking-tight text-on-surface mb-1">
-                  Enterprise
-                </h3>
-                <div className="flex items-baseline gap-1 mb-4">
-                  <span className="font-headline text-2xl font-bold tracking-tighter text-primary">
-                    Let&rsquo;s discuss
-                  </span>
-                </div>
-                <p className="font-body text-sm text-content-muted leading-relaxed mb-6">
-                  For teams needing deep engagement, retainer, or fractional CTO support.
-                </p>
-                <ul className="space-y-3 mt-auto mb-6">
-                  <li className="flex items-start gap-3">
-                    <Icon icon="ion:checkmark-circle" width={16} className="text-primary mt-0.5 flex-shrink-0" />
-                    <span className="font-body text-sm text-on-surface">1 hour free consultation</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Icon icon="ion:checkmark-circle" width={16} className="text-primary mt-0.5 flex-shrink-0" />
-                    <span className="font-body text-sm text-on-surface">Custom pricing</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Icon icon="ion:checkmark-circle" width={16} className="text-primary mt-0.5 flex-shrink-0" />
-                    <span className="font-body text-sm text-on-surface">Dedicated support</span>
-                  </li>
-                </ul>
-                <CTA btn={me.cal} className="btn-ghost w-full justify-center mt-auto">
-                  <Icon icon="ion:calendar-outline" width={16} />
-                  Schedule a quick call
-                </CTA>
-              </div>
-            </StaggerItem>
+              </StaggerItem>
+            ))}
           </StaggerContainer>
         </section>
 
         {/* About me */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-divider" />
-        </div>
-
         <section id="about" className="section-base">
           <SectionHeader
             label="About me"
             title="Who's behind this?"
             description="A quick overview of my journey and what qualifies me to advise your team."
           />
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
             <AnimateOnScroll className="lg:col-span-1">
-              <div className="bg-surface-container-low rounded-2xl p-6 text-center h-full">
+              <div className="surface-card h-full p-5 text-center sm:p-6">
                 <div className="relative w-24 h-24 rounded-full bg-surface-container mx-auto mb-4 overflow-hidden">
                   {me.avatarUrl ? (
                     <Image
@@ -498,29 +305,20 @@ export default async function ConsultingPage() {
             </AnimateOnScroll>
 
             <AnimateOnScroll className="lg:col-span-2" delay={0.1}>
-              <div className="bg-surface-container-low rounded-2xl p-7 h-full">
-                <p className="font-body text-sm text-content-muted leading-relaxed mb-6 whitespace-pre-line">
-                  {me.about}
-                </p>
+              <div className="surface-card h-full p-5 sm:p-6">
                 <h3 className="font-headline font-semibold text-sm tracking-tight text-on-surface mb-4">
                   Past experience
                 </h3>
                 <div className="space-y-4">
                   {experience.filter((e) => !e.skip).slice(0, 4).map((exp) => (
-                    <div key={exp.company + exp.title + exp.start} className="flex items-start gap-3">
-                      <div className={`relative w-8 h-8 rounded-lg ${logoContainerClass(exp.company)} flex items-center justify-center flex-shrink-0 mt-0.5 overflow-hidden`}>
-                        {exp.logo ? (
-                          <Image src={exp.logo} alt={exp.company} fill className="object-contain p-1" sizes="32px" unoptimized />
-                        ) : (
-                          <Icon icon="ion:briefcase-outline" width={14} className="text-primary" />
-                        )}
-                      </div>
+                    <div key={exp.company + exp.title + exp.start} className="flex items-center gap-3">
+                      <CompanyLogo company={exp.company} src={exp.logo} />
                       <div>
                         <p className="font-headline font-semibold text-sm tracking-tight text-on-surface">
                           {exp.title}
                         </p>
                         <p className="font-body text-xs text-content-muted">
-                          {exp.company} · {exp.start} – {exp.end || "Present"}
+                          {exp.company} · {exp.start} - {exp.end || "Present"}
                         </p>
                       </div>
                     </div>
@@ -532,30 +330,21 @@ export default async function ConsultingPage() {
         </section>
 
         {/* Testimonials - Social Proof */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-divider" />
-        </div>
-
         <Testimonials testimonials={testimonials} />
 
         {/* FAQ */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-divider" />
-        </div>
-
         <section id="faq" className="section-base">
           <SectionHeader
-            label="FAQ"
             title="Frequently asked questions"
             description="Quick answers to common questions. If you don't see yours here, just ask."
           />
-          <div className="max-w-3xl mx-auto space-y-3">
-            {FAQ_ITEMS.map((item, idx) => (
+          <div className="surface-card divide-y divide-divider/60 overflow-hidden">
+            {FAQ_ITEMS.map((item) => (
               <details
                 key={item.q}
-                className="group bg-surface-container-low rounded-2xl overflow-hidden"
+                className="group"
               >
-                <summary className="flex items-center justify-between p-5 cursor-pointer list-none hover:bg-surface-container transition-colors duration-200">
+                <summary className="flex items-center justify-between px-5 py-4 sm:px-6 cursor-pointer list-none hover:bg-surface-container transition-colors duration-200 focus-visible:-outline-offset-2 [&::-webkit-details-marker]:hidden">
                   <span className="font-headline font-semibold text-sm tracking-tight text-on-surface pr-4">
                     {item.q}
                   </span>
@@ -565,8 +354,8 @@ export default async function ConsultingPage() {
                     className="text-content-muted flex-shrink-0 transition-transform duration-200 group-open:rotate-180"
                   />
                 </summary>
-                <div className="px-5 pb-5">
-                  <p className="font-body text-sm text-content-muted leading-relaxed">
+                <div className="px-5 pb-5 sm:px-6">
+                  <p className="max-w-3xl font-body text-sm text-content-muted leading-relaxed">
                     {item.a}
                   </p>
                 </div>

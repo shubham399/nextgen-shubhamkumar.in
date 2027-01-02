@@ -27,7 +27,7 @@ export default async function WelcomePage() {
       <Navigation me={me} nav={nav} socials={socials} />
 
       <main id="main-content">
-        <section className="section-base pb-24 pt-24 md:pt-32">
+        <section className="section-base pt-28 md:pt-32">
           <p className="signal-label mb-4">Newsletter</p>
           <h1 className="mb-6 max-w-3xl font-headline text-4xl font-bold tracking-tighter text-on-surface sm:text-5xl lg:text-6xl">
             You&apos;re in.
@@ -39,12 +39,12 @@ export default async function WelcomePage() {
             Read the latest posts
           </Link>
 
-          <div className="mt-16 max-w-3xl">
-            <h2 className="signal-label mb-4">What happens next</h2>
-            <div className="flex flex-col gap-2">
+          <div className="mt-12 max-w-3xl">
+            <h2 className="mb-4 font-headline text-lg font-bold tracking-tight text-on-surface">What happens next</h2>
+            <div className="surface-card divide-y divide-divider/60 overflow-hidden">
               {NEXT_STEPS.map(([label, description]) => (
                 <div key={label} className="editorial-row">
-                  <span className="w-24 flex-shrink-0 font-headline text-sm font-semibold text-secondary">
+                  <span className="w-24 flex-shrink-0 font-headline text-sm font-semibold text-on-surface">
                     {label}
                   </span>
                   <span className="font-body text-sm text-on-surface-variant">{description}</span>

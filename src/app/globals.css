@@ -40,7 +40,7 @@
 
 @layer components {
   .section-base {
-    @apply py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto;
+    @apply py-14 md:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto;
   }
 
   .btn-primary {
@@ -169,6 +169,9 @@
 .blog-content {
   @apply font-body text-base leading-relaxed text-on-surface;
   overflow-wrap: anywhere;
+}
+.blog-content > :first-child {
+  margin-top: 0 !important;
 }
 .blog-content h1,
 .blog-content h2,

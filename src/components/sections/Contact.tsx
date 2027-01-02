@@ -20,16 +20,14 @@ export default function Contact({ contacts, me, socials }: ContactProps) {
         description="Start with the bottleneck, the trade-off, or the idea you want to pressure-test."
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <AnimateOnScroll className="lg:col-span-2" direction="left">
-          <div className="surface-card p-5 sm:p-6">
-            <p className="signal-label">Direct channels</p>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
+        <AnimateOnScroll className="lg:col-span-2">
+          <div className="surface-card h-full p-5 sm:p-6">
+            <h3 className="font-headline text-lg font-bold tracking-tight text-on-surface">Direct channels</h3>
             <div className="mt-4 flex flex-col gap-1">
               {contacts.map((contact) => (
-                <div key={contact.title} className="flex items-center gap-3 rounded-xl px-2 py-3">
-                  <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-surface-container-high text-primary">
-                    <Icon icon={contact.icon} width={16} aria-hidden="true" />
-                  </div>
+                <div key={contact.title} className="flex items-center gap-3 py-2">
+                  <Icon icon={contact.icon} width={20} className="shrink-0 text-content-subtle" aria-hidden="true" />
                   <div className="min-w-0">
                     <p className="font-label text-xs text-content-muted">{contact.title}</p>
                     {contact.href ? (
@@ -49,7 +47,7 @@ export default function Contact({ contacts, me, socials }: ContactProps) {
               ))}
             </div>
 
-            <div className="mt-5 rounded-xl bg-surface-container p-4">
+            <div className="mt-4">
               <p className="font-label text-xs text-content-muted">Elsewhere</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {socials.map((social) => (
@@ -57,7 +55,7 @@ export default function Contact({ contacts, me, socials }: ContactProps) {
                     key={social.name}
                     href={social.href}
                     aria-label={social.name}
-                    className="interactive-surface inline-flex min-h-11 items-center gap-2 rounded-lg bg-surface-container-low px-3 py-2 font-label text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-primary"
+                    className="interactive-surface inline-flex min-h-11 items-center gap-2 rounded-lg bg-surface-container px-3 py-2 font-label text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-primary"
                   >
                     <Icon icon={social.icon} width={16} aria-hidden="true" />
                     {social.name}
@@ -69,15 +67,10 @@ export default function Contact({ contacts, me, socials }: ContactProps) {
         </AnimateOnScroll>
 
         <AnimateOnScroll className="lg:col-span-3" delay={0.1}>
-          <div className="flex h-full flex-col justify-between gap-10 rounded-2xl bg-surface-container p-8 sm:p-10">
+          <div className="flex h-full flex-col justify-between gap-10 rounded-xl bg-surface-container p-5 sm:p-8">
             <div>
-              <div className="flex items-center gap-2 text-secondary">
-                <span className="h-1.5 w-1.5 rounded-full bg-secondary" aria-hidden="true" />
-                <span className="font-label text-xs font-semibold uppercase tracking-[0.18em]">
-                  Open to focused collaborations
-                </span>
-              </div>
-              <h3 className="mb-3 mt-5 font-headline text-3xl font-bold tracking-tighter text-on-surface">
+              <p className="font-label text-sm text-content-muted">Open to focused collaborations</p>
+              <h3 className="mb-3 mt-2 font-headline text-3xl font-bold tracking-tighter text-on-surface">
                 Bring the bottleneck.
               </h3>
               <p className="max-w-xl font-body text-sm leading-relaxed text-on-surface-variant">

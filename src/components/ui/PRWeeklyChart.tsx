@@ -1,6 +1,8 @@
 "use client";
 
-import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell } from "recharts";
+import { BarChart, Bar, Cell, LabelList, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+
+import { COLOR_FULL, COLOR_PARTIAL, barLabel, barMargin, barTooltip, barXAxis } from "@/lib/chart";
 
 interface PRBucket {
   label: string;
@@ -13,25 +15,7 @@ interface PRWeeklyChartProps {
   buckets: PRBucket[];
 }
 
-import { themeVar } from "@/lib/theme";
-
-// Live role references rather than hexes, so the series follows the active
-// palette. var() resolves in SVG presentation attributes, which is where a
-// recharts <Cell> writes its fill.
-const COLOR_FULL = themeVar("primary");
-const COLOR_PARTIAL = themeVar("warning");
-const COLOR_TICK = themeVar("content-muted");
-
 export default function PRWeeklyChart({ buckets }: PRWeeklyChartProps) {
-  const chartData = buckets.map((b) => ({
-    name: b.label,
-    count: b.count,
-    full: b.full,
-    tooltip: b.full
-      ? `${b.label}: ${b.count} commit${b.count === 1 ? "" : "s"}`
-      : `${b.label}: ${b.count} commit${b.count === 1 ? "" : "s"} (partial, ${b.days}d)`,
-  }));
-
   return (
     <>
       <table className="sr-only">
@@ -49,26 +33,23 @@ export default function PRWeeklyChart({ buckets }: PRWeeklyChartProps) {
       </table>
       <div aria-hidden="true">
         <ResponsiveContainer width="100%" height={220}>
-          <BarChart data={chartData} margin={{ top: 20, right: 4, left: -16, bottom: 0 }}>
-        <XAxis
-          dataKey="name"
-          tick={{ fontSize: 10, fill: COLOR_TICK }}
-          axisLine={false}
-          tickLine={false}
-          interval={1}
-        />
-        <YAxis
-          tick={{ fontSize: 10, fill: COLOR_TICK }}
-          axisLine={false}
-          tickLine={false}
-          allowDecimals={false}
-        />
-
-        <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={40} label={{ position: "top", fontSize: 10, fill: COLOR_TICK, offset: 4 }}>
-          {chartData.map((entry, i) => (
-            <Cell key={i} fill={entry.full ? COLOR_FULL : COLOR_PARTIAL} />
-          ))}
-        </Bar>
+          <BarChart data={buckets} accessibilityLayer={false} margin={barMargin}>
+            <XAxis dataKey="label" {...barXAxis} interval="equidistantPreserveStart" />
+            <YAxis hide domain={[0, "dataMax"]} />
+            <Tooltip
+              {...barTooltip}
+              labelFormatter={(label) => `Week of ${label}`}
+              formatter={(value, _name, item) => [
+                `${Number(value).toLocaleString()}${item.payload.full ? "" : ` (${item.payload.days}d so far)`}`,
+                "Commits",
+              ]}
+            />
+            <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={40} isAnimationActive={false}>
+              {buckets.map((bucket) => (
+                <Cell key={bucket.label} fill={bucket.full ? COLOR_FULL : COLOR_PARTIAL} />
+              ))}
+              <LabelList dataKey="count" {...barLabel} />
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>

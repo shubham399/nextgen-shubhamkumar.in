@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { getWorkouts, getWorkoutSummary, getMe, getSocials, getNav, getBlogViewsSummary } from "@/lib/api";
+import { getWorkouts, getWorkoutSummary, getMe, getSocials, getNav } from "@/lib/api";
 import { getGitHubCommits } from "@/lib/github";
 import { wisp, GetPostsResult } from "@/lib/wisp";
 import { Resend } from "resend";
 import WorkoutDashboard from "@/components/sections/WorkoutDashboard";
 import SocialMetrics from "@/components/sections/SocialMetrics";
-import BlogViews from "@/components/sections/BlogViews";
 import GitHubPRs from "@/components/sections/GitHubPRs";
 import Navigation from "@/components/sections/Navigation";
 import Footer from "@/components/sections/Footer";
@@ -15,7 +14,7 @@ export const revalidate = 86400;
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Dashboard — Shubham Kumar",
-    description: "Personal dashboard with blog analytics, workout tracking, and social metrics.",
+    description: "Personal dashboard with workout tracking, commit activity, and social metrics.",
     robots: { index: false, follow: false },
   };
 }
@@ -52,12 +51,20 @@ async function getSubscriberCount(): Promise<number | null> {
     if (!key) return null;
     const resend = new Resend(key);
     const segmentId = process.env.RESEND_SEGMENT_ID;
-    const { data, error } = await resend.contacts.list({
-      ...(segmentId ? { segmentId } : {}),
-      limit: 100,
-    });
-    if (error || !data) return null;
-    return data.data.length;
+    let count = 0;
+    let after: string | undefined;
+    // Resend returns at most 100 contacts per page.
+    do {
+      const { data, error } = await resend.contacts.list({
+        ...(segmentId ? { segmentId } : {}),
+        limit: 100,
+        ...(after ? { after } : {}),
+      });
+      if (error || !data) return null;
+      count += data.data.length;
+      after = data.has_more ? data.data.at(-1)?.id : undefined;
+    } while (after);
+    return count;
   } catch {
     return null;
   }
@@ -69,7 +76,7 @@ export default async function Dashboard() {
     allPosts = await wisp.getPosts({ limit: 100 });
   } catch {}
 
-  const [workouts, summary, me, socials, nav, github, twitterFollowers, subscribers, blogViews, githubCommits] = await Promise.all([
+  const [workouts, summary, me, socials, nav, github, twitterFollowers, subscribers, githubCommits] = await Promise.all([
     getWorkouts().catch(() => []),
     getWorkoutSummary().catch(() => null),
     getMe().catch(() => null),
@@ -78,30 +85,24 @@ export default async function Dashboard() {
     getGitHubStats(),
     getTwitterFollowers(),
     getSubscriberCount(),
-    getBlogViewsSummary().catch(() => null),
     getGitHubCommits().catch(() => null),
   ]);
 
   return (
     <>
       {me && nav && socials && <Navigation me={me} nav={nav} socials={socials} />}
-      <main id="main-content">
+      <main id="main-content" className="section-base space-y-14 pt-28 md:pt-32">
+        <header>
+          <h1 className="font-headline text-3xl font-bold tracking-tighter text-on-surface sm:text-4xl">Dashboard</h1>
+          <p className="mt-2 font-body text-sm text-content-muted">
+            Training sessions, commits, and social metrics.
+          </p>
+        </header>
         <WorkoutDashboard workouts={workouts} summary={summary} />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-divider" />
-        </div>
-        <BlogViews />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-divider" />
-        </div>
         <GitHubPRs data={githubCommits} />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-divider" />
-        </div>
         <SocialMetrics
           socials={socials ?? []}
-          blogCount={allPosts?.pagination.totalPosts ?? null}
-          totalViews={blogViews?.total ?? null}
+          blogCount={allPosts?.pagination?.totalPosts ?? null}
           github={github}
           twitterFollowers={twitterFollowers}
           subscribers={subscribers}

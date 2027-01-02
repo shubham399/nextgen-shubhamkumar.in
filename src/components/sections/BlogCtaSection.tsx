@@ -53,7 +53,7 @@ export default function BlogCtaSection({ cta }: Props) {
 
   return (
     <section className="section-base">
-      <div className="rounded-2xl bg-surface-container p-8 sm:p-10">
+      <div className="surface-card p-5 sm:p-8">
         {stage === "success" ? (
           <div className="flex flex-col items-center py-6 text-center">
             <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10">
@@ -70,9 +70,9 @@ export default function BlogCtaSection({ cta }: Props) {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:gap-8">
             <div>
-              <p className="signal-label mb-4">Wednesday & Sunday</p>
+              <p className="signal-label mb-3">Wednesday & Sunday</p>
               <h3 className="font-headline text-2xl font-bold tracking-tighter text-on-surface">{title}</h3>
               <p className="mt-2 max-w-md font-body text-sm leading-relaxed text-on-surface-variant">{description}</p>
             </div>
@@ -99,7 +99,7 @@ export default function BlogCtaSection({ cta }: Props) {
                   required
                   aria-invalid={stage === "error"}
                   aria-describedby={stage === "error" ? errorId : undefined}
-                  className="form-control min-h-11 min-w-0 flex-1 rounded-lg bg-surface-container-high px-4 py-3 text-base sm:text-sm"
+                  className="form-control min-h-11 min-w-0 flex-1 rounded-lg px-4 py-3 text-base sm:text-sm"
                 />
                 <button type="submit" className="btn-primary min-h-11 flex-shrink-0 justify-center">
                   <Icon icon="ion:arrow-forward" width={16} aria-hidden="true" />
@@ -114,11 +114,11 @@ export default function BlogCtaSection({ cta }: Props) {
                   onEdit={() => setStage("idle")}
                 />
               )}
-              <Turnstile action="newsletter" />
               {stage === "error" && (
                 <p id={errorId} role="alert" className="mt-2 font-body text-xs text-error">{errMsg}</p>
               )}
               <p className="mt-2 font-body text-xs text-content-muted">No spam. Unsubscribe anytime.</p>
+              <Turnstile action="newsletter" />
             </form>
           </div>
         )}

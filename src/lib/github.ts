@@ -20,7 +20,6 @@ export interface GitHubCommitsData {
   prev7: number;
   delta: number | null;
   buckets: Bucket[];
-  partialNote: string;
   error?: string;
 }
 
@@ -185,8 +184,6 @@ async function loadGitHubCommits(): Promise<GitHubCommitsData | null> {
           : 0
         : Math.round(((last7 - prev7) / prev7) * 100);
 
-    const partial = bs[bs.length - 1];
-
     return {
       login,
       totalCommits: items.length,
@@ -203,7 +200,6 @@ async function loadGitHubCommits(): Promise<GitHubCommitsData | null> {
         start: b.start,
         end: b.end,
       })),
-      partialNote: `* The ${partial.label} bucket ends on ${fmtLabel(partial.end - DAY)}, so it covers ${partial.days} day${partial.days === 1 ? "" : "s"}.`,
     };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Unknown error";

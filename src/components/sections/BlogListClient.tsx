@@ -89,7 +89,7 @@ export default function BlogListClient({ posts: allPosts, allTags, initialLoadFa
 
   return (
     <>
-      <div className="space-y-4 mb-8">
+      <div className="space-y-3 mb-6">
         <div className="relative">
           <Icon
             icon="ion:search"
@@ -126,7 +126,7 @@ export default function BlogListClient({ posts: allPosts, allTags, initialLoadFa
         </div>
 
         {allTags.length > 0 && (
-          <details className="group rounded-xl bg-surface-container-low px-4 py-2">
+          <details className="group rounded-xl bg-surface-container px-4">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-label text-sm font-medium text-on-surface-variant transition-colors hover:text-on-surface [&::-webkit-details-marker]:hidden">
               <span className="min-w-0 break-words">{selectedTags[0] ? `Topic: #${selectedTags[0]}` : "Filter by topic"}</span>
               <Icon icon="ion:chevron-down" width={16} aria-hidden="true" className="shrink-0 transition-transform duration-150 group-open:rotate-180" />
@@ -141,7 +141,7 @@ export default function BlogListClient({ posts: allPosts, allTags, initialLoadFa
                   className={`min-h-11 rounded-lg px-3 py-2 font-label text-xs transition-colors ${
                     selectedTags.includes(tag.name)
                       ? "bg-primary/10 text-primary"
-                      : "bg-surface-container text-content-muted hover:bg-surface-container-high hover:text-on-surface"
+                      : "bg-surface-container-high text-content-muted hover:bg-surface-container-highest hover:text-on-surface"
                   }`}
                 >
                   #{tag.name}
@@ -174,12 +174,12 @@ export default function BlogListClient({ posts: allPosts, allTags, initialLoadFa
         </div>
       ) : (
         <>
-          <StaggerContainer className="flex flex-col gap-5 lg:gap-6">
+          <StaggerContainer className="flex flex-col gap-4">
             {posts.map((post) => (
               <StaggerItem key={post.id}>
                 <Link
                   href={`/blogs/${post.slug}`}
-                  className="group flex flex-col overflow-hidden rounded-2xl bg-surface-container-low transition-colors duration-300 hover:bg-surface-container sm:flex-row"
+                  className="group flex flex-col overflow-hidden rounded-xl bg-surface-container-low transition-colors duration-300 hover:bg-surface-container sm:flex-row"
                 >
                   <div className="relative w-full sm:w-56 lg:w-72 aspect-video sm:min-h-full overflow-hidden bg-surface-container flex-shrink-0">
                     {post.image ? (
@@ -199,15 +199,14 @@ export default function BlogListClient({ posts: allPosts, allTags, initialLoadFa
                   <div className="flex-1 p-5 flex flex-col gap-3 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-label text-xs text-content-muted">
-                        {Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(
+                        {Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "Asia/Kolkata" }).format(
                           new Date(post.publishedAt || post.updatedAt)
                         )}
                       </span>
                       {post.tags.length > 0 && (
                         <>
-                          <span className="w-0.5 h-0.5 rounded-full bg-outline-variant/40" />
-                          {post.tags.map((tag, i) => (
-                            <span key={tag.id} className="break-words font-label text-xs text-primary/70">
+                          {post.tags.map((tag) => (
+                            <span key={tag.id} className="break-words font-label text-xs text-content-subtle">
                               #{tag.name}
                             </span>
                           ))}
@@ -222,10 +221,6 @@ export default function BlogListClient({ posts: allPosts, allTags, initialLoadFa
                         {post.description}
                       </p>
                     )}
-                    <div className="flex items-center gap-1 text-primary text-xs font-headline font-semibold mt-auto pt-1">
-                      Read more
-                      <Icon icon="ion:arrow-forward" width={12} aria-hidden="true" />
-                    </div>
                   </div>
                 </Link>
               </StaggerItem>

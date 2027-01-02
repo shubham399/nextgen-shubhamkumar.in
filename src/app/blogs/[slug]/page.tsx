@@ -44,8 +44,8 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
     <>
       <Navigation me={me} nav={nav} socials={socials} />
       <main id="main-content" tabIndex={-1}>
-        <section className="section-base pt-36">
-          <div className="surface-card mx-auto max-w-md rounded-2xl p-8">
+        <section className="section-base pt-28 md:pt-32">
+          <div className="surface-card mx-auto max-w-md p-5 sm:p-8">
             <span className="signal-label">Early access</span>
             <h1 className="font-headline text-2xl font-bold tracking-tighter text-on-surface mt-3 mb-2">
               {post.title}
@@ -54,7 +54,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
               This post goes public on{" "}
               <LocalDateTime time={publicTime} />.
               Enter the password to read it now.{" "}
-              <Link href="/newsletter" className="text-primary hover:underline">
+              <Link href="/newsletter" className="text-primary underline underline-offset-4">
                 Subscribe to the newsletter
               </Link>{" "}
               to get the password for each new post.

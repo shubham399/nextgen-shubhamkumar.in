@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
 import { Icon } from "@iconify/react";
-import type { Me, Social, Nav, Experience } from "@/types";
+import type { Me, Social, Nav } from "@/types";
 import { UTMLink } from "../ui/UTMLink";
 import CTA from "./CTA";
 
@@ -12,19 +12,9 @@ interface HeroProps {
   me: Me;
   socials: Social[];
   nav: Nav;
-  experience: Experience[];
 }
 
-function getYearsOfExperience(experience: Experience[]): string {
-  const starts = experience
-    .filter((entry) => !entry.skip)
-    .map((entry) => new Date(entry.start).getFullYear())
-    .filter((year) => Number.isFinite(year));
-  if (!starts.length) return "0+";
-  return `${new Date().getFullYear() - Math.min(...starts)}+`;
-}
-
-export default function Hero({ me, socials, nav, experience }: HeroProps) {
+export default function Hero({ me, socials, nav }: HeroProps) {
   const heroRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion() ?? false;
   const { scrollYProgress } = useScroll({
@@ -38,9 +28,9 @@ export default function Hero({ me, socials, nav, experience }: HeroProps) {
     <section
       ref={heroRef}
       id="hero"
-      className="relative min-h-screen flex items-center pt-28 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden"
+      className="relative min-h-screen flex items-center pt-28 pb-14 md:pb-20 overflow-hidden"
     >
-      <div className="max-w-6xl mx-auto w-full">
+      <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Left: Text content */}
           <motion.div style={{ y: contentY }} className="flex flex-col gap-6">
@@ -56,7 +46,6 @@ export default function Hero({ me, socials, nav, experience }: HeroProps) {
                 rel="noopener noreferrer"
                 className="interactive-surface inline-flex min-h-11 items-center gap-2 rounded-full bg-surface-container px-3 text-xs font-label text-on-surface-variant hover:bg-surface-container-high hover:text-primary"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-secondary" aria-hidden="true" />
                 {me.location}
                 <Icon icon="ion:chevron-forward" width={12} aria-hidden="true" />
               </a>
@@ -131,7 +120,7 @@ export default function Hero({ me, socials, nav, experience }: HeroProps) {
               <p className="font-label text-xs font-semibold uppercase tracking-[0.18em] text-content-subtle">
                 Find me elsewhere
               </p>
-              <div className="flex items-center gap-2 lg:gap-3">
+              <div className="-ml-3 flex items-center gap-1">
                 {socials.map((social) => (
                   <UTMLink
                     key={social.name}
@@ -155,7 +144,6 @@ export default function Hero({ me, socials, nav, experience }: HeroProps) {
             style={{ y: avatarY }}
             className="flex justify-center lg:justify-end"
           >
-            <div className="relative">
               <div className="relative w-72 h-72 sm:w-80 sm:h-80 lg:w-96 lg:h-96 rounded-2xl overflow-hidden bg-surface-container-low">
                 <Image
                   src={me.avatarUrl}
@@ -166,16 +154,6 @@ export default function Hero({ me, socials, nav, experience }: HeroProps) {
                   sizes="(max-width: 640px) 288px, (max-width: 1024px) 320px, 384px"
                 />
               </div>
-              {/* Floating badge — bolder */}
-              <div className="absolute -bottom-4 -left-4 px-5 py-3 rounded-xl bg-surface-container">
-                <p className="font-headline font-bold text-base tracking-tight text-secondary">
-                  {getYearsOfExperience(experience)} years
-                </p>
-                <p className="font-label text-xs text-on-surface-variant mt-0.5">
-                  in production
-                </p>
-              </div>
-            </div>
           </motion.div>
         </div>
       </div>

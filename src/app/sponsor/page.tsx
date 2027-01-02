@@ -51,7 +51,7 @@ export default async function SponsorPage() {
     <>
       <Navigation me={me} nav={nav} socials={socials} />
       <main id="main-content" tabIndex={-1}>
-        <section className="section-base pt-32 pb-16 md:pb-20">
+        <section className="section-base pt-28 md:pt-32">
           <AnimateOnScroll>
             <p className="signal-label mb-4">Sponsor</p>
             <h1 className="mb-6 max-w-4xl font-headline text-4xl font-bold tracking-tighter text-on-surface sm:text-5xl lg:text-6xl">
@@ -94,7 +94,7 @@ export default async function SponsorPage() {
 
         <section id="contact" className="section-base">
           <AnimateOnScroll>
-            <div className="surface-card p-7 sm:p-10">
+            <div className="surface-card p-5 sm:p-8">
               <h2 className="mb-3 font-headline text-3xl font-bold tracking-tighter text-on-surface">Tell me about your product</h2>
               <p className="mb-6 max-w-2xl font-body text-base leading-relaxed text-content-muted">
                 Send the product link, what you want written, your budget, and your deadline. Ask for view counts and I

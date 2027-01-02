@@ -1,11 +1,12 @@
 import type { Workout, WorkoutSummary } from "@/types";
 import { themeVar, themeVarAlpha } from "@/lib/theme";
-import AnimateOnScroll from "../ui/AnimateOnScroll";
-import { Icon } from "@iconify/react";
+import DashboardSection, { Unavailable } from "../ui/DashboardSection";
+import StatGrid from "../ui/StatGrid";
 
 interface WorkoutDashboardProps {
   workouts: Workout[];
   summary: WorkoutSummary | null;
+  level?: "h1" | "h2";
 }
 
 function getMonthGrid(calendar: Record<string, string>, workouts: Workout[]) {
@@ -70,30 +71,12 @@ function getTypeColor(type: string): string {
   return themeVar(getTypeRole(type));
 }
 
-export default function WorkoutDashboard({ workouts, summary }: WorkoutDashboardProps) {
-  const intro = (
-    <AnimateOnScroll className="mb-8">
-      <div className="flex items-center gap-2 mb-1">
-        <Icon icon="ion:fitness-outline" width={16} className="text-primary" aria-hidden="true" />
-        <p className="signal-label">Open dashboard</p>
-      </div>
-      <h1 className="font-headline text-2xl sm:text-3xl font-bold tracking-tighter text-on-surface mb-2">
-        Workout tracker
-      </h1>
-      <p className="font-body text-sm text-content-muted">
-        A private record of training sessions, streaks, and health metrics.
-      </p>
-    </AnimateOnScroll>
-  );
-
+export default function WorkoutDashboard({ workouts, summary, level }: WorkoutDashboardProps) {
   if (!summary) {
     return (
-      <section className="section-base pt-24 pb-16 md:pt-32 md:pb-20">
-        {intro}
-        <p className="surface-card p-6 font-body text-sm text-on-surface-variant">
-          Workout data is unavailable right now. Try again later.
-        </p>
-      </section>
+      <DashboardSection level={level} title="Workout tracker">
+        <Unavailable>Workout data is unavailable right now. Try again later.</Unavailable>
+      </DashboardSection>
     );
   }
   const { year, month, cells } = getMonthGrid(summary.calendar, workouts);
@@ -106,119 +89,102 @@ export default function WorkoutDashboard({ workouts, summary }: WorkoutDashboard
   const monthDuration = monthWorkouts.reduce((s, w) => s + (w.durationMinutes ?? 0), 0);
   const monthHrs = Math.floor(monthDuration / 60);
 
+  const { daysAgo, type: lastType } = summary.lastWorkout;
+
   const allStats = [
     { label: "Workouts", value: monthWorkouts.length.toString(), sub: "this month" },
     { label: "Gym visit", value: `${summary.percentDays}%`, sub: "of days" },
-    { label: "Streak", value: `${summary.streakWeeks}w`, sub: "consistent" },
+    { label: "Streak", value: `${summary.streakWeeks} ${summary.streakWeeks === 1 ? "week" : "weeks"}`, sub: "in a row" },
     { label: "Trained", value: `${monthHrs}h ${monthDuration % 60}m`, sub: "this month" },
-    { label: "Last workout", value: summary.lastWorkout.daysAgo === 0 ? "Today" : `${summary.lastWorkout.daysAgo} days ago`, sub: `at ${summary.lastWorkout.type}` },
-    { label: "Preferred time", value: summary.preferredTimeOfDay, sub: "workout" },
-    ...(summary.totalSets > 0 ? [{ label: "Sets", value: summary.totalSets.toString(), sub: "total" }] : []),
-    ...(summary.totalVolumeKg > 0 ? [{ label: "Volume", value: `${summary.totalVolumeKg}kg`, sub: "total" }] : []),
+    { label: "Last workout", value: daysAgo === 0 ? "Today" : `${daysAgo} ${daysAgo === 1 ? "day" : "days"} ago`, sub: lastType },
+    { label: "Preferred time", value: summary.preferredTimeOfDay || "n/a", sub: "for workouts", valueClass: "capitalize text-on-surface" },
+    ...(summary.totalSets > 0 ? [{ label: "Sets", value: summary.totalSets.toLocaleString(), sub: "total" }] : []),
+    ...(summary.totalVolumeKg > 0 ? [{ label: "Volume", value: `${summary.totalVolumeKg.toLocaleString()} kg`, sub: "total" }] : []),
   ];
 
   const today = new Date();
   const isCurrentMonth = month === today.getMonth() + 1 && year === today.getFullYear();
 
   return (
-    <section className="section-base pt-24 pb-16 md:pt-32 md:pb-20">
-      {intro}
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <AnimateOnScroll>
-          <div className="surface-card h-full p-5 sm:p-6">
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="font-headline font-semibold text-sm tracking-tight text-on-surface">
-                {MONTH_NAMES[month - 1]} {year}
-              </h2>
-              {!isCurrentMonth && (
-                <span className="badge">Previous month</span>
-              )}
-            </div>
-
-            {weeks.length ? (
-              <table className="w-full table-fixed border-separate border-spacing-1 tabular-nums">
-                <caption className="sr-only">{MONTH_NAMES[month - 1]} {year} workout calendar</caption>
-                <thead>
-                  <tr>
-                    {DAY_HEADERS.map((day) => (
-                      <th key={day} scope="col" className="pb-2 text-center font-label text-xs font-semibold uppercase text-content-subtle">
-                        {day}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {weeks.map((week, weekIndex) => (
-                    <tr key={weekIndex}>
-                      {Array.from({ length: 7 }, (_, dayIndex) => {
-                        const cell = week[dayIndex];
-                        if (!cell?.day) return <td key={dayIndex} />;
-                        const status = cell.type ?? (cell.skipped ? "No workout logged" : "No entry");
-                        return (
-                          <td key={dayIndex} className="py-0.5 text-center">
-                            <span
-                              className="mx-auto flex h-7 w-7 items-center justify-center rounded-full font-label text-xs"
-                              title={`${MONTH_NAMES[month - 1]} ${cell.day}: ${status}`}
-                              style={{
-                                backgroundColor: cell.skipped
-                                  ? themeVarAlpha("error", 0.125)
-                                  : cell.type
-                                    ? themeVarAlpha(getTypeRole(cell.type), 0.125)
-                                    : "transparent",
-                                color: cell.skipped
-                                  ? themeVar("error")
-                                  : cell.type
-                                    ? getTypeColor(cell.type)
-                                    : themeVar("content-subtle"),
-                              }}
-                            >
-                              <span aria-hidden="true">{cell.day}</span>
-                              <span className="sr-only">{MONTH_NAMES[month - 1]} {cell.day}: {status}</span>
-                            </span>
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <p className="py-8 text-center font-body text-sm text-content-muted">No workout sessions to show yet.</p>
+    <DashboardSection level={level} title="Workout tracker" description="Training sessions, streaks, and health metrics.">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="surface-card flex h-full flex-col p-5 sm:p-6">
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="font-headline text-sm font-semibold tracking-tight text-on-surface">
+              {MONTH_NAMES[month - 1]} {year}
+            </h3>
+            {!isCurrentMonth && (
+              <span className="badge">Previous month</span>
             )}
-
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4 pt-4">
-              <span className="font-label text-xs font-medium text-content-subtle">Legend</span>
-              {Object.entries(TYPE_ROLES).map(([type, role]) => (
-                <div key={type} className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: themeVar(role) }} />
-                  <span className="font-label text-xs capitalize text-content-subtle">{type}</span>
-                </div>
-              ))}
-              <div className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-error" aria-hidden="true" />
-                <span className="font-label text-xs text-content-subtle">No workout</span>
-              </div>
-            </div>
           </div>
-        </AnimateOnScroll>
 
-        <div className="grid h-full grid-cols-2 gap-px overflow-hidden rounded-2xl bg-divider">
-          {allStats.map((stat) => (
-            <AnimateOnScroll key={stat.label} delay={0.03}>
-              <div className="flex h-full flex-col justify-center bg-surface-container-low p-4">
-                <p className="mb-1.5 font-label text-xs font-medium text-content-subtle">
-                  {stat.label}
-                </p>
-                <p className="mb-0.5 font-headline text-xl font-bold tracking-tight text-on-surface tabular-nums sm:text-2xl">
-                  {stat.value}
-                </p>
-                <p className="font-label text-xs text-content-subtle">{stat.sub}</p>
-              </div>
-            </AnimateOnScroll>
-          ))}
+          {weeks.length ? (
+            <table className="w-full table-fixed border-separate border-spacing-1 tabular-nums">
+              <caption className="sr-only">{MONTH_NAMES[month - 1]} {year} workout calendar</caption>
+              <thead>
+                <tr>
+                  {DAY_HEADERS.map((day) => (
+                    <th key={day} scope="col" className="pb-2 text-center font-label text-xs font-medium capitalize text-content-subtle">
+                      {day}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {weeks.map((week, weekIndex) => (
+                  <tr key={weekIndex}>
+                    {Array.from({ length: 7 }, (_, dayIndex) => {
+                      const cell = week[dayIndex];
+                      if (!cell?.day) return <td key={dayIndex} />;
+                      const status = cell.type ?? (cell.skipped ? "No workout logged" : "No entry");
+                      return (
+                        <td key={dayIndex} className="py-0.5 text-center">
+                          <span
+                            className="mx-auto flex h-9 w-9 items-center justify-center rounded-full font-label text-xs"
+                            title={`${MONTH_NAMES[month - 1]} ${cell.day}: ${status}`}
+                            style={{
+                              backgroundColor: cell.skipped
+                                ? themeVar("surface-container-high")
+                                : cell.type
+                                  ? themeVarAlpha(getTypeRole(cell.type), 0.2)
+                                  : "transparent",
+                              color: cell.skipped
+                                ? themeVar("content-muted")
+                                : cell.type
+                                  ? getTypeColor(cell.type)
+                                  : themeVar("content-subtle"),
+                            }}
+                          >
+                            <span aria-hidden="true">{cell.day}</span>
+                            <span className="sr-only">{MONTH_NAMES[month - 1]} {cell.day}: {status}</span>
+                          </span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="py-8 text-center font-body text-sm text-content-muted">No workout sessions to show yet.</p>
+          )}
+
+          <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-4 font-label text-xs text-content-muted">
+            {Object.entries(TYPE_ROLES).map(([type, role]) => (
+              <span key={type} className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: themeVar(role) }} aria-hidden="true" />
+                <span className="capitalize">{type}</span>
+              </span>
+            ))}
+            <span className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-surface-bright" aria-hidden="true" />
+              No workout
+            </span>
+          </div>
         </div>
+
+        <StatGrid stats={allStats} className="h-full grid-cols-2" />
       </div>
-    </section>
+    </DashboardSection>
   );
 }

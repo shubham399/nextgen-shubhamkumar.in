@@ -30,7 +30,7 @@ Associate Lead Engineer with deep backend/systems experience across fintech, air
 - Visitor arrives → sees hero with name, role, avatar, summary → scrolls through experience, skills, services, testimonials, certificates → either books a call (consulting) or explores further.
 - Consulting page is a self-contained funnel: services → boundaries → audience → pricing → about → testimonials → FAQ → contact.
 - Blog (powered by Wisp CMS) provides long-form technical content.
-- Dashboard (personal, not indexed) shows workout tracking, blog views, social metrics.
+- Dashboard (personal, not indexed) shows workout tracking, commit activity, social metrics.
 
 ## Capabilities and Constraints
 
@@ -54,7 +54,7 @@ Associate Lead Engineer with deep backend/systems experience across fintech, air
 
 ## Evidence on Hand
 
-- Full API with 9+ endpoints serving real data (me, socials, contacts, nav, experience, skills, services, testimonials, certificates, workouts, blog views).
+- Full API with 9+ endpoints serving real data (me, socials, contacts, nav, experience, skills, services, testimonials, certificates, workouts).
 - 20 section components already built and functional.
 - Multiple routes: `/` (portfolio), `/consulting`, `/blogs/[slug]`, `/dashboard`, `/newsletter`, `/health`, `/rss`, `/sitemap.xml`.
 - Existing DESIGN.md with detailed design system specification.

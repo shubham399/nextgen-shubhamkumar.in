@@ -70,7 +70,7 @@ export default async function BlogListing() {
     <>
       <Navigation me={me} nav={nav} socials={socials} />
       <main id="main-content">
-        <section className="section-base pt-36">
+        <section className="section-base pt-28 md:pt-32">
           <SectionHeader
             label="Blog"
             title="Thoughts and insights"
@@ -78,18 +78,12 @@ export default async function BlogListing() {
             level="h1"
           />
 
-          <div className="h-px bg-divider mb-14" />
-
           <BlogListClient
             posts={posts}
             allTags={publishedTags}
             initialLoadFailed={initialLoadFailed}
           />
         </section>
-
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-divider" />
-        </div>
 
         <BlogCtaSection />
       </main>

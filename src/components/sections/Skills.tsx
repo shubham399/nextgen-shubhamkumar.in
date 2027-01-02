@@ -85,13 +85,13 @@ export default function Skills({ skills }: SkillsProps) {
         description="The languages, frameworks, and platforms I reach for when the system has to hold."
       />
 
-      <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-8">
         {Object.entries(grouped).map(([category, items]) => (
-          <div key={category}>
-            <p className="mb-4 font-label text-xs font-semibold uppercase tracking-widest text-content-muted">
+          <div key={category} className="grid gap-x-6 gap-y-3 lg:grid-cols-4">
+            <h3 className="font-headline text-sm font-semibold tracking-tight text-on-surface lg:pt-3">
               {CATEGORY_LABELS[category] ?? category}
-            </p>
-            <StaggerContainer className="flex flex-wrap gap-2.5">
+            </h3>
+            <StaggerContainer className="flex flex-wrap gap-2 lg:col-span-3">
               {items.map((skill) => {
                 const iconSrc = getIconSrc(skill.icon);
                 const content = (

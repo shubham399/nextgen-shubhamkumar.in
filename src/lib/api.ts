@@ -1,5 +1,6 @@
 import type {
   Me,
+  PublicMetadata,
   Social,
   Contact,
   Nav,
@@ -10,7 +11,6 @@ import type {
   Certificate,
   Workout,
   WorkoutSummary,
-  BlogViewsSummary,
 } from "@/types";
 
 const BASE_URL = process.env.API_URL || "http://localhost:3001";
@@ -54,6 +54,7 @@ async function fetchAPI<T>(path: string, options?: FetchAPIOptions): Promise<T> 
 export type { FetchAPIOptions };
 export { BASE_URL, fetchAPI };
 
+export const getPublicMetadata = () => fetchAPI<PublicMetadata>("/api/publicmetadata");
 export const getMe = () => fetchAPI<Me>("/api/profile");
 export const getSocials = () => fetchAPI<Social[]>("/api/socials");
 export const getContacts = () => fetchAPI<Contact[]>("/api/contacts");
@@ -65,5 +66,3 @@ export const getTestimonials = () => fetchAPI<Testimonial[]>("/api/testimonials"
 export const getCertificates = () => fetchAPI<Certificate[]>("/api/certificates");
 export const getWorkouts = () => fetchAPI<Workout[]>("/api/workouts");
 export const getWorkoutSummary = () => fetchAPI<WorkoutSummary>("/api/workouts/summary");
-
-export const getBlogViewsSummary = () => fetchAPI<BlogViewsSummary>("/api/blog/views/summary");

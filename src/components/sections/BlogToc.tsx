@@ -33,18 +33,18 @@ export default function BlogToc({ items }: { items: TableOfContentsItem[] }) {
       <h3 className="mb-4 font-headline text-sm font-semibold tracking-tight text-on-surface">
         On this page
       </h3>
-      <div className="border-l border-outline-variant/30 pl-4 space-y-2.5">
+      <div className="space-y-1 border-l border-outline-variant">
         {items.map((item) => (
           <a
             key={item.id}
             href={`#${item.id}`}
             aria-current={activeId === item.id ? "location" : undefined}
-            className={`block break-words font-body text-sm transition-colors duration-200 py-1 ${
+            className={`-ml-px block break-words border-l font-body text-sm transition-colors duration-200 py-1 ${
               activeId === item.id
-                ? "text-primary border-l -ml-4 pl-[calc(1rem-1px)] border-primary"
-                : "text-content-subtle hover:text-on-surface-variant"
+                ? "border-primary text-primary"
+                : "border-transparent text-content-subtle hover:text-on-surface-variant"
             }`}
-            style={{ paddingLeft: `${(item.level - 1) * 12}px` }}
+            style={{ paddingLeft: `${Math.max(item.level - 1, 1) * 12}px` }}
           >
             {item.text}
           </a>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Icon } from "@iconify/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { Me, Nav, Social } from "@/types";
@@ -16,6 +17,7 @@ interface NavigationProps {
 }
 
 export default function Navigation({ me, nav, socials }: NavigationProps) {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -64,7 +66,7 @@ export default function Navigation({ me, nav, socials }: NavigationProps) {
           }`}
       >
         <div
-          className={`mx-auto w-[calc(100%-2rem)] max-w-6xl px-4 sm:px-5 py-3 rounded-xl flex items-center gap-6 font-label font-semibold text-sm transition-colors duration-300 ${scrolled
+          className={`mx-auto w-[calc(100%-2rem)] max-w-[68rem] px-4 sm:w-[calc(100%-3rem)] sm:px-5 lg:w-[calc(100%-4rem)] py-3 rounded-xl flex items-center gap-6 font-label font-semibold text-sm transition-colors duration-300 ${scrolled
             ? "bg-surface-container"
             : "bg-surface-container-low"
             }`}
@@ -83,7 +85,8 @@ export default function Navigation({ me, nav, socials }: NavigationProps) {
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-on-surface-variant hover:text-on-surface transition-colors text-xs font-medium"
+                aria-current={pathname === link.href ? "page" : undefined}
+                className="text-on-surface-variant hover:text-on-surface aria-[current=page]:text-primary transition-colors text-xs font-medium"
               >
                 {link.label}
               </Link>
@@ -125,7 +128,7 @@ export default function Navigation({ me, nav, socials }: NavigationProps) {
           {mobileOpen && (
             <motion.div
               id="mobile-navigation"
-              className="lg:hidden mt-2 mx-4 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-xl bg-surface-container p-4"
+              className="lg:hidden mt-2 mx-4 sm:mx-6 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-xl bg-surface-container p-4"
               initial={shouldReduceMotion ? false : { opacity: 0, y: -8, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.98 }}
@@ -137,8 +140,9 @@ export default function Navigation({ me, nav, socials }: NavigationProps) {
                     ref={link === NAV_LINKS[0] ? firstMobileLinkRef : undefined}
                     key={link.href}
                     href={link.href}
+                    aria-current={pathname === link.href ? "page" : undefined}
                     onClick={() => setMobileOpen(false)}
-                    className="interactive-surface flex min-h-11 items-center rounded-lg px-4 py-2.5 text-sm font-medium text-on-surface-variant hover:text-on-surface"
+                    className="interactive-surface flex min-h-11 items-center rounded-lg px-4 py-2.5 text-sm font-medium text-on-surface-variant hover:text-on-surface aria-[current=page]:text-primary"
                   >
                     {link.label}
                   </Link>

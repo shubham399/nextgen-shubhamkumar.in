@@ -38,6 +38,7 @@ export function normalizeBlogContent(html: string, fallbackAlt = "") {
       imageCount += 1;
       return `<img${next}${selfClosing ? " /" : ""}>`;
     })
+    .replace(/<pre\b(?![^>]*\btabindex=)/gi, '<pre tabindex="0"')
     .replace(
       /<table\b[\s\S]*?<\/table>/gi,
       (table) =>
